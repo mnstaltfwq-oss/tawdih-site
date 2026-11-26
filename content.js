@@ -50,7 +50,7 @@ C.ConsultReal = () => `<div class="cons cons--real"><div class="cons__cards grid
 <div class="cons__text"><div class="eyebrow">الاستشارات وحلول الأعمال</div><h2>قرارات أوضح وإجراءات أسهل لمنشأتك</h2>
 <p>تحتاج إلى تأسيس منشأة، أو معالجة ملاحظة على إحدى المنصات الحكومية، أو معرفة الإجراءات المناسبة لنشاطك؟</p><p>نساعدك في فهم وضع منشأتك، وتحديد متطلبات الخدمة، وتنظيم الخطوات اللازمة قبل البدء في التنفيذ.</p>
 <ul class="ticks">${['تشخيص أولي لاحتياج منشأتك', 'تحديد المتطلبات والإجراءات المناسبة', 'خطة واضحة للمتابعة والتنفيذ'].map(x => `<li>${C.ico('chk', 20)}${x}</li>`).join('')}</ul>
-<div class="hero__actions" style="margin-top:20px">${wab('اطلب فحصًا أوليًا مجانيًا')}<a class="btn btn--outline" href="consult.html">تعرّف على خدمات الاستشارات</a></div></div></div>`;
+<div class="hero__actions" style="margin-top:20px">${wab('اطلب فحصًا أوليًا مجانيًا')}<a class="btn btn--outline" href="contact.html">تواصل معنا</a></div></div></div>`;
 
 C.WhyReal = () => `<div class="grid grid--4 feats" style="gap:var(--gap-feat)">${[
   ['users', 'خبرة في خدمات الأعمال', 'نساعد أصحاب المنشآت في التعامل مع الإجراءات الحكومية ومتطلبات الخدمات، من التأسيس إلى التشغيل والمتابعة.'],
@@ -112,7 +112,7 @@ C.Footer = () => {
   const col = (t, items) => `<div><h3>${t}</h3><ul>${items.map(([x, h]) => `<li><a href="${h}">${x}</a></li>`).join('')}</ul></div>`;
   return `<footer class="footer"><div class="container"><div class="footer__grid footer__grid--real">
 <div class="footer__about"><img class="footer__logo" src="logo.png" alt="توضيح المعرفة لخدمات الأعمال" width="150" height="50"><h3>شركة توضيح المعرفة لخدمات الأعمال</h3><p>شركة سعودية تقدم خدمات الأعمال والإجراءات الحكومية للمنشآت ورواد الأعمال والمستثمرين.</p><p>نساعد عملاءنا في خدمات التأسيس والتراخيص والموارد البشرية ومتابعة المنصات الحكومية، عبر حلول منظمة تناسب احتياجات المنشآت.</p><p class="slogan">أعمالك تستحق وقتك.. وإجراءاتها علينا.</p></div>
-${col('خدماتنا', [['تأسيس الشركات والمنشآت', 'incorporate.html'], ['خدمات وزارة التجارة', 'entity.html'], ['خدمات وزارة الاستثمار', 'entity.html'], ['خدمات منصة قوى', 'platform.html'], ['خدمات التأمينات الاجتماعية', 'entity.html'], ['خدمات منصة بلدي', 'platform.html'], ['خدمات الزكاة والضريبة', 'entity.html'], ['إدارة المنصات الحكومية', 'packages.html'], ['الاستشارات وخدمات الأعمال', 'consult.html']])}
+${col('خدماتنا', [['تأسيس الشركات والمنشآت', 'incorporate.html'], ['خدمات وزارة التجارة', 'entity.html'], ['خدمات وزارة الاستثمار', 'entity.html'], ['خدمات منصة قوى', 'platform.html'], ['خدمات التأمينات الاجتماعية', 'entity.html'], ['خدمات منصة بلدي', 'platform.html'], ['خدمات الزكاة والضريبة', 'entity.html'], ['إدارة المنصات الحكومية', 'packages.html']])}
 ${col('روابط سريعة', [['الرئيسية', 'index.html'], ['من نحن', 'about.html'], ['جميع الخدمات', 'services.html'], ['باقات إدارة المنصات الحكومية', 'packages.html'], ['مركز المعرفة', 'blog.html'], ['الأسئلة الشائعة', 'index.html#faq'], ['تواصل معنا', 'contact.html'], ['سياسة الخصوصية', 'privacy.html'], ['الشروط والأحكام', 'terms.html'], ['سياسة الاسترداد', 'refund.html']])}
 <div><h3>تواصل معنا</h3><ul class="footer__contact"><li>${C.ico('bld', 18)}شركة توضيح المعرفة لخدمات الأعمال</li><li>${C.ico('pin', 18)}المقر: حائل، المملكة العربية السعودية</li><li>${C.ico('grid', 18)}نطاق العمل: جميع مناطق المملكة العربية السعودية</li><li>${C.ico('chat', 18)}<a href="${WA}" dir="ltr">0535448100</a></li><li>${C.ico('bld', 18)}السجل التجاري الموحد: <span dir="ltr">7049437895</span></li></ul>${wab('تواصل معنا عبر واتساب', 'btn--wa')}</div></div>
 <div class="footer__bar"><span>© 2026 شركة توضيح المعرفة لخدمات الأعمال. جميع الحقوق محفوظة.</span><span class="logos-note">شعارات الجهات والمنصات الحكومية تعود لأصحابها، وتُعرض للدلالة على الخدمات فقط، ولا تعني تبعية توضيح المعرفة لها أو تمثيلها.</span></div></div></footer>
@@ -165,10 +165,10 @@ REAL_T.entity = () => {
 
 const reqBlock = i => {
   const r = (window.REQ || {})[i];
-  if (!r) return `<div class="card card--real" style="padding:24px;margin-top:16px"><h2 class="h2s">المتطلبات والمستندات</h2><p class="muted">نراجع هذه الخدمة مع الجهة المختصة ونوافيك بمتطلباتها ومستنداتها المحدّثة قبل البدء. تواصل معنا لنوضحها لك الآن.</p></div>`;
+  if (!r) return `<div class="card card--real" style="padding:24px;margin-top:16px"><h2 class="h2s">المتطلبات والمستندات</h2><p class="muted">عند طلب الجهة أي مستندات لهذه الخدمة، نزوّدك بها ونوضح لك المطلوب منك. ثم نراجع معك بقية المستندات والمتطلبات قبل بدء التنفيذ.</p></div>`;
   const ul = a => `<ul class="ticks">${a.map(x => `<li>${C.ico('chk', 20)}${x}</li>`).join('')}</ul>`;
   const rows = [['قناة التقديم', r.ch], ['مدة الإنجاز', r.time]].filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
-  const docsTxt = r.docs.length ? ul(r.docs) : `<p>${r.docsNote || 'لم تنشر الجهة قائمة بمستندات محددة لهذه الخدمة، ونؤكدها لك قبل التنفيذ.'}</p>`;
+  const docsTxt = r.docs.length ? ul(r.docs) : `<p>${r.docsNote || 'عند طلب الجهة أي مستندات، نزوّدك بها ثم نراجع معك بقية المستندات قبل التنفيذ.'}</p>`;
   return `<div class="card card--real" style="padding:24px;margin-top:16px"><h2 class="h2s">المتطلبات والخطوات</h2><dl class="dl">${rows}</dl>${(r.incl || []).length ? `<h3 class="h3s">ما تشمله الخدمة</h3>${ul(r.incl)}` : ''}${r.cond.length ? `<h3 class="h3s">الشروط</h3>${ul(r.cond)}` : ''}<h3 class="h3s">المستندات المطلوبة</h3>${docsTxt}${r.steps.length ? `<h3 class="h3s">خطوات الخدمة</h3><ol class="art-ol">${r.steps.map(x => `<li>${x}</li>`).join('')}</ol>` : ''}<p class="muted" style="margin-top:12px">المصدر: ${r.src}. قد تتغير المتطلبات، ونراجعها قبل تنفيذ طلبك.</p></div>`;
 };
 REAL_T.detail = () => {
@@ -374,7 +374,7 @@ REAL_T.detail = () => {
   let reqs = '';
   if (r) {
     const rows = [['قناة التقديم', r.ch], ['مدة الإنجاز', r.time]].filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
-    const docs = r.docs.length ? ul(r.docs) : `<p>${r.docsNote || 'لم تنشر الجهة قائمة بمستندات محددة لهذه الخدمة، ونؤكدها لك قبل التنفيذ.'}</p>`;
+    const docs = r.docs.length ? ul(r.docs) : `<p>${r.docsNote || 'عند طلب الجهة أي مستندات، نزوّدك بها ثم نراجع معك بقية المستندات قبل التنفيذ.'}</p>`;
     reqs = `<div class="svc-req"><div class="card card--real"><h3 class="h3s" style="margin-top:0">معلومات سريعة</h3><dl class="dl">${rows}</dl>${r.cond.length ? `<h3 class="h3s">الشروط</h3>${ul(r.cond)}` : ''}<h3 class="h3s">المستندات المطلوبة</h3>${docs}</div>${r.steps.length ? `<div class="card card--real"><h3 class="h3s" style="margin-top:0">خطوات الخدمة على المنصة</h3><ol class="art-ol">${r.steps.map(x => `<li>${x}</li>`).join('')}</ol></div>` : ''}</div><p class="muted" style="margin-top:12px">المصدر: ${r.src}. قد تتغير المتطلبات، ونراجعها قبل تنفيذ طلبك.</p>`;
   } else reqs = `<div class="note-card note-card--about"><h3>المتطلبات والمستندات</h3><p>تختلف المتطلبات بحسب حالة منشأتك. نراجعها مع الجهة المختصة ونوضحها لك بدقة قبل البدء، فتواصل معنا لنزوّدك بها.</p></div>`;
   const faq = `<div id="faq"></div>${C.SH('الأسئلة الشائعة', 'إجابات تساعدك قبل طلب الخدمة', '')}<div>${SVC_FAQ(s).map(([q, a]) => `<details class="acc"><summary>${q}</summary><div class="in"><p>${a}</p></div></details>`).join('')}</div>`;

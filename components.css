@@ -497,8 +497,8 @@ h1,h2,h3,.sh .ph-line--title,.btn{font-family:var(--font-h)}
 .hero-banner{display:block;position:relative;width:100%;line-height:0;background:#fff}
 .hero-banner img{display:block;width:100%;height:auto}
 .hero-m{display:none}
-.hero-banner__hit--wa{left:27.3%;top:29.8%;width:45.5%;height:5.5%}
-.hero-banner__hit--svc{left:27.4%;top:36.3%;width:45.1%;height:5.2%}
+.hero-banner__hit--wa{left:27.3%;top:29.3%;width:45.5%;height:6.5%}
+.hero-banner__hit--svc{left:27.4%;top:35.9%;width:45.1%;height:6.4%}
 @media (min-width:768px){
   .hero-banner__hit--wa{left:77%;top:50.3%;width:19.2%;height:9.8%}
   .hero-banner__hit--svc{left:59.8%;top:50.3%;width:16.2%;height:9.8%}
@@ -515,6 +515,9 @@ h1,h2,h3,.sh .ph-line--title,.btn{font-family:var(--font-h)}
 .svc-main--pkg .split{grid-template-columns:minmax(0,1fr)}
 .svc-main--pkg .btn{font-size:13px;padding-inline:12px;text-align:center}
 .svc-main--pkg .acc--pkg summary{font-size:13.5px}.svc-main--pkg .pkg__ul{font-size:13px}
-@media (max-width:980px){.svc-main--pkg .grid--pkg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1180px){.svc-main--pkg .grid--pkg{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:767px){.svc-main--pkg .grid--pkg{grid-template-columns:minmax(0,1fr)}.svc-main--pkg .pkg{padding:22px 18px}}
 .svc-main{grid-template-columns:minmax(0,1fr)}
+
+/* tap targets (mobile) */
+@media(max-width:767px){.crumb--real a{display:inline-flex;align-items:center;min-height:36px}.crumb--real{row-gap:0}.contact-card__v a{display:inline-block;padding:10px 0}}
