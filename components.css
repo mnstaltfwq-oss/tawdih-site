@@ -486,8 +486,8 @@ h1,h2,h3,.sh .ph-line--title,.btn{font-family:var(--font-h)}
   .hero-banner{display:block;position:relative;width:100%;line-height:0;background:#fff}
   .hero-banner img{display:block;width:100%;height:auto}
   .hero-banner__hit{position:absolute;display:block;border-radius:999px}
-  .hero-banner__hit--wa{left:77%;top:50.3%;width:19.2%;height:9.8%}
-  .hero-banner__hit--svc{left:59.8%;top:50.3%;width:16.2%;height:9.8%}
+  .hero-banner__hit--wa{left:77%;top:65.8%;width:19.2%;height:12.8%}
+  .hero-banner__hit--svc{left:59.8%;top:65.8%;width:16.2%;height:12.8%}
   .hero-banner__hit:focus-visible{outline:3px solid #0080e0;outline-offset:2px}
   .hero-m{display:none}
   .hero-banner+*{margin-top:0}
@@ -497,11 +497,11 @@ h1,h2,h3,.sh .ph-line--title,.btn{font-family:var(--font-h)}
 .hero-banner{display:block;position:relative;width:100%;line-height:0;background:#fff}
 .hero-banner img{display:block;width:100%;height:auto}
 .hero-m{display:none}
-.hero-banner__hit--wa{left:27.3%;top:29.3%;width:45.5%;height:6.5%}
-.hero-banner__hit--svc{left:27.4%;top:35.9%;width:45.1%;height:6.4%}
+.hero-banner__hit--wa{left:27.3%;top:38.35%;width:45.5%;height:8.5%}
+.hero-banner__hit--svc{left:27.4%;top:47%;width:45.1%;height:8.4%}
 @media (min-width:768px){
-  .hero-banner__hit--wa{left:77%;top:50.3%;width:19.2%;height:9.8%}
-  .hero-banner__hit--svc{left:59.8%;top:50.3%;width:16.2%;height:9.8%}
+  .hero-banner__hit--wa{left:77%;top:65.8%;width:19.2%;height:12.8%}
+  .hero-banner__hit--svc{left:59.8%;top:65.8%;width:16.2%;height:12.8%}
 }
 .hero-banner__hit{position:absolute;display:block;border-radius:999px}
 .hero-banner__hit:focus-visible{outline:3px solid #0080e0;outline-offset:2px}
