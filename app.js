@@ -58,7 +58,9 @@ function bind() {
     const step = d => { const n = tr.children.length, vis = getComputedStyle(tr.children[0]).flexBasis.includes('100%') ? 1 : innerWidth <= 1024 ? 2 : 3; i = Math.max(0, Math.min(n - vis, i + d)); tr.style.transform = `translateX(${i * (tr.children[0].offsetWidth + 18)}px)`; };
     s.querySelector('[data-next]').onclick = () => step(1); s.querySelector('[data-prev]').onclick = () => step(-1); });
   document.querySelectorAll('form').forEach(f => f.addEventListener('submit', e => { e.preventDefault(); let ok = true;
-    f.querySelectorAll('[required]').forEach(i => { const bad = !i.value.trim(); i.closest('.field').classList.toggle('has-error', bad); ok = ok && !bad; });
+    f.querySelectorAll('[required]').forEach(i => { let bad = !i.value.trim(); const er = i.closest('.field').querySelector('.err');
+      if (!bad && i.type === 'tel') { const d = i.value.replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) - 1632).replace(/[\s\-]/g, ''); bad = !/^(05\d{8}|\+?9665\d{8}|009665\d{8})$/.test(d); if (er) er.textContent = bad ? 'أدخل رقم جوال سعودي صحيح، مثل 0535448100' : 'حقل مطلوب'; } else if (er && i.type === 'tel') er.textContent = 'حقل مطلوب';
+      i.closest('.field').classList.toggle('has-error', bad); ok = ok && !bad; });
     if (ok && f.hasAttribute('data-wa')) { const v = n => (f.elements[n].value || '').trim(); const t = `طلب استشارة من الموقع\nالاسم: ${v('name')}\nالمنشأة: ${v('co')}\nالجوال: ${v('tel')}\nالجهة: ${v('gov')}\nالخدمة: ${v('svc')}\nالتفاصيل: ${v('msg')}`; window.open('https://wa.me/966535448100?text=' + encodeURIComponent(t), '_blank', 'noopener'); f.querySelector('.form-ok').hidden = false; } else if (ok) f.querySelector('button[type=submit]').textContent = '✓'; }));
 }
 window.setDesc = d => { const m = document.querySelector('meta[name=description]'); if (m && d) { m.content = d; const o = document.querySelector('meta[property="og:description"]'); if (o) o.content = d; } };

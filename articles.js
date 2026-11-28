@@ -1,4 +1,4 @@
-/* Articles data. body: null = in preparation (card shows "قريباً", no page).
+/* Articles data. body: null = in preparation (card shows "قريبًا", no page).
    body blocks: h / h3 / p / ul / ol / cta  ·  src: [['اسم المصدر','https://…']] */
 window.ART = [
  {
