@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>اختبار صفحات الموقع | توضيح المعرفة</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f8fc;color:#172033;font:17px/1.8 system-ui}
+main{width:min(92%,760px);margin:6vh auto;padding:clamp(14px,4vw,40px);background:white;border-top:5px solid #00b0a0;border-radius:16px}
+h1{font-size:clamp(23px,5vw,32px);color:#001050}a{color:#003090}button{font:inherit;border:0;background:#003090;color:white;border-radius:10px;padding:10px 20px;cursor:pointer}
+button:disabled{opacity:.55}progress{width:100%;accent-color:#008478}li{overflow-wrap:anywhere}iframe{border:none;position:fixed;top:0;left:-5000px;pointer-events:none}
+</style></head>
+<body><main><a href="./">العودة إلى الموقع</a><h1>فحص صفحات توضيح المعرفة</h1>
+<p>يحمّل الاختبار كل رابط في خريطة الموقع بعرض 390 و1440 بكسل. يفحص العنوان وعرض الصفحة والصور المحمّلة ووجود رابط واتساب ومرجع الخدمة. لا يرسل طلبات للعملاء ولا يفتح المواقع الخارجية.</p>
+<button id="run">بدء الفحص</button>
+<p id="summary" role="status">جاهز للفحص</p><progress value="0" max="1"></progress>
+<p id="stats"></p><ol id="errors"></ol></main>
+<script>
+const run = document.querySelector('#run'), bar = document.querySelector('progress');
+const summary = document.querySelector('#summary'), stats = document.querySelector('#stats'), errors = document.querySelector('#errors');
+async function inspect(frame, url, width){
+  frame.width = width;
+  frame.height = width === 390 ? 844 : 950;
+  const loaded = new Promise((resolve, reject)=>{
+    const timer = setTimeout(()=>reject(Error('تجاوز وقت التحميل')),30000);
+    frame.onload = ()=>{clearTimeout(timer);resolve()};
+  });
+  frame.src = url.href;
+  if(!frame.isConnected) document.body.append(frame);
+  await loaded;
+  const doc = frame.contentDocument;
+  if (!doc || !doc.querySelector('main')) return ['تعذّر تحميل المحتوى'];
+  await doc.fonts.ready;
+  const issues = [], root = doc.documentElement;
+  if(frame.contentWindow.innerWidth!==width) issues.push('عرض غير مطابق');
+  if(root.scrollWidth > root.clientWidth+1) issues.push('تجاوز عرض الصفحة بمقدار '+(root.scrollWidth-root.clientWidth));
+  if(doc.querySelectorAll('h1').length!==1 || !doc.querySelector('h1')?.textContent.trim()) issues.push('العنوان الرئيسي');
+  if(!doc.querySelector('a[href^="https://wa.me/966535448100"]')) issues.push('واتساب');
+  if(url.pathname.endsWith('/service-detail.html') && !doc.querySelector('a[data-official][href^="https://"]')) issues.push('مرجع الخدمة');
+  if(url.pathname.endsWith('/packages.html') && Array.from(doc.querySelectorAll('.pkg__price b'), e=>e.textContent).join('|')!=='990|1,690|2,990') issues.push('الأسعار');
+  for(const img of doc.images) if(img.complete && img.currentSrc && !img.naturalWidth) issues.push('صورة '+img.currentSrc.split('/').pop());
+  return issues;
+}
+run.onclick = async()=>{
+  run.disabled=true;
+  errors.replaceChildren();
+  summary.textContent='جارٍ قراءة خريطة الموقع';
+  try{
+    const response = await fetch('./sitemap.xml',{cache:'no-store'});
+    if(!response.ok) throw Error('تعذّرت قراءة الخريطة');
+    const xml = new DOMParser().parseFromString(await response.text(),'application/xml');
+    const base = new URL('./',location.href);
+    const pages = Array.from(xml.querySelectorAll('loc'), item=>new URL(item.textContent.trim()));
+    if(!pages.length || pages.some(url=>!url.href.startsWith(base.href)||url.pathname===location.pathname)) throw Error('تحقق من نطاق روابط الخريطة');
+    const queue = pages.flatMap(url=>[390,1440].map(width=>({url,width})));
+    const counts={390:0,1440:0};
+    bar.max=queue.length;bar.value=0;
+    async function worker(){
+      const frame = document.createElement('iframe');
+      frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
+      try{
+        while(queue.length){
+          const {url,width}=queue.shift();
+          let issues;
+          try{
+            issues=await inspect(frame,url,width);
+          }catch(e){issues=[e.message];frame.remove()}
+          if(issues.length){
+            const li=document.createElement('li'), link=document.createElement('a');
+            link.href=url.href;link.textContent=url.href.slice(base.href.length)||'الرئيسية';
+            li.append(link,' · '+width+' · '+issues.join('، '));errors.append(li);
+          }else counts[width]++;
+          bar.value++;
+          summary.textContent='اكتمل '+bar.value+' من '+bar.max+' فحصًا';
+          stats.textContent='اجتاز الجوال '+counts[390]+' من '+pages.length+' والكمبيوتر '+counts[1440]+' من '+pages.length+' · حالات تحتاج مراجعة '+errors.children.length;
+        }
+      }finally{frame.remove()}
+    }
+    await Promise.all([worker(),worker(),worker()]);
+  }catch(e){summary.textContent=e.message}
+  finally{run.disabled=false}
+};
+</script></body></html>
