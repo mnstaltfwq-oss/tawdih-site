@@ -102,7 +102,8 @@ C.RequestForm = () => `<div class="req" id="request"><div class="sh sh--real"><d
 <div class="field"><label for="r-svc">نوع الخدمة</label><select id="r-svc" name="svc" required><option value="">اختر الخدمة المطلوبة</option>${['تأسيس منشأة', 'سجل تجاري وتعديلاته', 'رخص وتراخيص', 'موارد بشرية وعقود عمل', 'تأمينات اجتماعية', 'زكاة وضريبة', 'إدارة المنصات الحكومية', 'استشارة أخرى'].map(x => `<option>${x}</option>`).join('')}</select><div class="err" role="alert">اختر قيمة</div></div>
 </div>
 <div class="field"><label for="r-msg">تفاصيل الطلب</label><textarea id="r-msg" name="msg" placeholder="اشرح لنا الخدمة أو المشكلة التي تحتاج إلى مساعدة بشأنها"></textarea></div>
-<button class="btn btn--primary" type="submit" style="align-self:center;min-width:240px">إرسال طلب الاستشارة</button>
+<p class="muted">يفتح الزر محادثة واتساب ببيانات الطلب لتراجعها قبل الإرسال. لا تكتب كلمات المرور أو رموز التحقق أو أرقام الهوية. <a href="privacy.html">سياسة الخصوصية</a></p>
+<button class="btn btn--primary" type="submit" style="align-self:center;min-width:240px">متابعة الطلب عبر واتساب</button>
 <p class="form-ok" role="status" hidden>جهّزنا طلبك وفتحنا واتساب لإرساله إلينا. أكمل الإرسال من هناك وسنتواصل معك.</p>
 <p class="muted">تُستخدم البيانات التي تقدمها للتواصل معك بشأن طلبك، وفق سياسة الخصوصية المعتمدة لدى الشركة.</p></form></div>`;
 
@@ -130,6 +131,157 @@ C.Hero = () => `<section class="hero hero--real"><div class="hero__photo" role="
 const qp = k => new URLSearchParams(location.search).get(k);
 const tagCls = t => t ? `<span class="tag">${t}</span>` : '';
 const waTxt = s => `${WA}?text=${encodeURIComponent(s)}`;
+// Reference keys use service names so that sorting the directory cannot change the source.
+// 1 denotes background or partial coverage, not an exact procedure.
+const serviceSources = new Map([
+["حجز الاسم التجاري",["https://mc.gov.sa/ar/eservices/pages/ServiceDetails.aspx?sID=1",0]],
+["إصدار السجل التجاري",["https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=38",1]],
+["تأسيس شركة ذات مسؤولية محدودة",["https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=99",0]],
+["تأسيس شركة مساهمة مبسطة",["https://mc.gov.sa/ar/eservices/pages/ServiceDetails.aspx?sID=94",0]],
+["تأسيس شركة تضامنية",["https://mc.gov.sa/ar/eservices/pages/ServiceDetails.aspx?sID=97",0]],
+["تأسيس شركة توصية بسيطة",["https://mc.gov.sa/ar/eservices/pages/ServiceDetails.aspx?sID=98",0]],
+["تأسيس أنواع الشركات الأخرى",["https://mc.gov.sa/ar/eservices/pages/ServiceDetails.aspx?sID=92",1]],
+["التأكيد السنوي لبيانات السجل التجاري",["https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=2",1]],
+["تعديل السجل التجاري لشركة",["https://mc.gov.sa/ar/eservices/pages/ServiceDetails.aspx?sID=37",0]],
+["تعديل السجل التجاري لمؤسسة فردية",["https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=70",0]],
+["تعديل بيانات السجل التجاري لفرع شركة أجنبية خليجية",["https://scbc.gov.sa/eservices/details/28ec0251-7c16-4e12-fa06-08dd6ab9228a",1]],
+["تصحيح أوضاع السجلات الفرعية",["https://mc.gov.sa/ar/mediacenter/News/Pages/04-10-21-03.aspx",1]],
+["تحديث الأنشطة التجارية",["https://scbc.gov.sa/ar/eservices/details/47d272a0-8205-41fc-f9fd-08dd6ab6228a",1]],
+["تحديث عقد التأسيس / نظام الأساس",["https://mc.gov.sa/ar/eservices/pages/ServiceDetails.aspx?sID=82",0]],
+["تعديل الإدارة بقرار مستقل / قرار جمعية",["https://mc.gov.sa/ar/eservices/pages/ServiceDetails.aspx?sID=82",1]],
+["تحويل الكيان القانوني",["https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=52",1]],
+["مواءمة الشركات مع نظام الشركات",["https://mc.gov.sa/ar/mediacenter/News/Pages/08-01-24-01.aspx",1]],
+["تعديل ترجمة الاسم التجاري",["https://scbc.gov.sa/ar/eservices/details/b771b9fc-e2bf-4377-efff-08ddd32171fa",0]],
+["التنازل عن الاسم التجاري",["https://mc.gov.sa/ar/eservices/pages/ServiceDetails.aspx?sID=73",1]],
+["إلغاء اسم تجاري محجوز",["https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=22",0]],
+["الاعتراض على رفض حجز اسم تجاري",["https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=1",1]],
+["تحديث بيانات المستفيد الحقيقي",["https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=61",0]],
+["تحديث سجل المساهمين",["https://my.gov.sa/ar/services/23900",0]],
+["إحاطة الوزارة بالجمعية",["https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=28",0]],
+["إيداع القوائم المالية",["https://mc.gov.sa/ar/mediacenter/News/Pages/30-08-26-01.aspx",1]],
+["ربط وتحديث تراخيص المنشأة بالسجل التجاري",["https://mc.gov.sa/ar/eservices/pages/ServiceDetails.aspx?sID=37",1]],
+["إصدار مستخرج السجل التجاري",["https://my.gov.sa/ar/services/240900",0]],
+["إدارة تعليق السجلات ورفعها",["https://mc.gov.sa/ar/eservices/pages/servicedetails.aspx?sid=9",1]],
+["شطب السجلات والتراخيص",["https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=68",1]],
+["تصفية الشركة",["https://mc.gov.sa/DOC/Mc81.pdf#page=2",1]],
+["إصدار ترخيص مهنة استشارية وفرعه",["https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=47",0]],
+["إدارة ترخيص المهنة الاستشارية",["https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=49",0]],
+["ترخيص التخفيضات",["https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=46",0]],
+["قيد الامتياز التجاري",["https://mc.gov.sa/ar/eservices/pages/servicedetails.aspx?sid=24",0]],
+["الاشتراك بالغرفة التجارية وتجديده",["https://misa.gov.sa/app/uploads/2024/01/Chamber-of-Commerce-Law-en-ar.pdf#page=25",1]],
+["فتح ملف المنشأة في قوى",["https://www.hrsd.gov.sa/ministry-services/services/فتح-ملف-منشأة",0]],
+["تجديد اشتراك قوى",["https://www.hrsd.gov.sa/businessmen",1]],
+["التسجيل في مدد والاشتراك في حماية الأجور",["https://www.hrsd.gov.sa/knowledge-centre/initiatives/national-transformation-initiatives-bank/108808",1]],
+["رفع ملف حماية الأجور الشهري",["https://www.hrsd.gov.sa/ministry-services/services/رفع-ملف-حماية-الأجور",0]],
+["معالجة ملاحظات حماية الأجور",["https://www.hrsd.gov.sa/ministry-services/services/رفع-ملف-حماية-الأجور",1]],
+["متابعة نطاقات ونسبة التوطين",["https://www.hrsd.gov.sa/ministry-services/services/حاسبة-نطاقات",0]],
+["إصدار وتجديد رخص العمل",["https://www.hrsd.gov.sa/ministry-services/services/إصدار-و-تجديد-رخص-العمل",0]],
+["نقل الخدمات",["https://my.gov.sa/ar/services/2776651",0]],
+["تغيير المهنة",["https://www.hrsd.gov.sa/ministry-services/services/إدارة-المهن",0]],
+["تأشيرات الاستقدام",["https://www.hrsd.gov.sa/ministry-services/services/طلب-إصدار-التأشيرات",0]],
+["توثيق العقود",["https://www.hrsd.gov.sa/ministry-services/services/إدارة-العقود",0]],
+["إصدار شهادة السعودة",["https://www.hrsd.gov.sa/sites/default/files/2023-03/دليل المستخدم لخدمات قوى.pdf#page=15",1]],
+["لائحة تنظيم العمل",["https://www.hrsd.gov.sa/ministry-services/services/972477",0]],
+["إدارة بلاغات الانقطاع عن العمل",["https://www.hrsd.gov.sa/businessmen",1]],
+["تحديث بيانات الموظفين",["https://my.gov.sa/ar/services/19727",0]],
+["تحديث بيانات وإدارة المواقع",["https://my.gov.sa/ar/services/2787757",0]],
+["التقييم الذاتي",["https://www.hrsd.gov.sa/businessmen",1]],
+["معالجة ملف منشأة تحت الإجراء",["https://www.hrsd.gov.sa/ministry-services/services/فتح-ملف-منشأة",1]],
+["مخالفات المنشأة والاعتراض عليها",["https://www.hrsd.gov.sa/ministry-services/services/الاعتراضات-والتسويات-على-مخالفات-العمل",0]],
+["حجز موعد مكتب العمل",["https://www.hrsd.gov.sa/ministry-services/services/e-appointment",0]],
+["التقارير الشهرية للمنشأة",["https://www.hrsd.gov.sa/businessmen",1]],
+["إشعارات أجير",["https://www.hrsd.gov.sa/ministry-services/services/إصدار-تصاريح-أجير",0]],
+["التسجيل في برامج هدف لدعم التوظيف",["https://www.hrdf.org.sa/products-and-services/programs/establishments/enable/employment-support/apply",0]],
+["إصدار رخصة تجارية",["https://my.gov.sa/ar/services/19208",0]],
+["تجديد رخصة تجارية",["https://my.gov.sa/ar/services/23015",0]],
+["تعديل رخصة تجارية",["https://my.gov.sa/ar/services/21521",0]],
+["نقل ملكية رخصة تجارية",["https://my.gov.sa/ar/services/21458",0]],
+["إلغاء رخصة تجارية",["https://my.gov.sa/ar/services/24080",0]],
+["إصدار وتجديد الشهادات الصحية",["https://my.gov.sa/ar/services/23921",1]],
+["إصدار رخصة إشغال رصيف",["https://my.gov.sa/ar/services/25583",0]],
+["إصدار رخصة عربات متنقلة",["https://my.gov.sa/ar/services/21224",0]],
+["إصدار تصريح 24 ساعة",["https://my.gov.sa/services/21398",0]],
+["رخصة اللوحة الإعلانية",["https://ars.gov.sa/ar/Content/SingleService/إصدار-رخصة-تشغيلية-للوحة-دعائية-أو-إعلانية",1]],
+["الاعتراض على المخالفات البلدية",["https://momah.gov.sa/ar/node/15103",1]],
+["تصنيف المقاولين",["https://my.gov.sa/ar/services/23108",1]],
+["إصدار الترخيص الاستثماري وتجديده",["https://my.gov.sa/ar/services/966343",0]],
+["تأسيس الشركات الأجنبية وفروعها",["https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=20",1]],
+["إدارة التراخيص والمخالفات والاستشارات",["https://my.gov.sa/ar/services/966343",1]],
+["إصدار الترخيص الصناعي",["https://my.gov.sa/ar/services/25187",0]],
+["تجديد الترخيص الصناعي",["https://my.gov.sa/en/services/536874",0]],
+["تعديل الترخيص الصناعي",["https://my.gov.sa/en/services/536877",0]],
+["ترقية الترخيص إلى مرحلة الإنشاء",["https://my.gov.sa/en/services/25190",0]],
+["ترقية الترخيص إلى مرحلة الإنتاج",["https://my.gov.sa/ar/services/536729",0]],
+["نقل ملكية الترخيص الصناعي",["https://my.gov.sa/ar/services/25187",1]],
+["الإعفاء الجمركي للمواد الأولية",["https://my.gov.sa/en/services/25307",0]],
+["الإعفاء الجمركي للمعدات وقطع الغيار",["https://my.gov.sa/en/services/532836",0]],
+["شهادة المنشأ",["https://my.gov.sa/ar/services/191628",0]],
+["قائمة القدرات الصناعية",["https://my.gov.sa/ar/services/25187",1]],
+["التصريح البيئي للمصنع",["https://ncec.gov.sa/ar/e-services/eservices-directory/eservice019/",1]],
+["تخصيص الأراضي والمصانع",["https://my.gov.sa/en/services/2834118",1]],
+["تأييد احتياج المصنع من العمالة",["https://my.gov.sa/ar/services/21407",0]],
+["برنامج تنافسية القطاع الصناعي",["https://my.gov.sa/ar/services/533037",0]],
+["برنامج مصانع المستقبل",["https://www.spa.gov.sa/N1982262",1]],
+["القروض الصناعية",["https://www.sidf.gov.sa/ar/FinancialSolutions/financialSolutionsServices/ProjectFinancing",0]],
+["رخص التعدين والكشف",["https://my.gov.sa/ar/services/536880",0]],
+["تسجيل المنشأة في التأمينات",["https://my.gov.sa/ar/services/25073",0]],
+["تسجيل المشتركين واستبعادهم",["https://beta.gosi.gov.sa/services/business/Add_Contributor",1]],
+["تحديث الأجور وبيانات المشتركين",["https://beta.gosi.gov.sa/services/business/Wage_Update_",0]],
+["تعديل بيانات المنشأة والكيان القانوني",["https://beta.gosi.gov.sa/services/business/UpdateBasicEstablishmentDetails",0]],
+["شهادة الالتزام",["https://beta.gosi.gov.sa/services/individual-services/_issue_certificate",1]],
+["تقسيط المديونيات والإعفاء من الغرامات",["https://beta.gosi.gov.sa/services/business/Installment_of_Debt",1]],
+["إدارة المشرفين والملاك",["https://beta.gosi.gov.sa/services/business/Add_Establishment_Admin",1]],
+["إصابات العمل والاعتراض على المخالفات",["https://my.gov.sa/ar/services/21779",1]],
+["عروض أسعار التأمين الطبي ومقارنتها",["https://www.ia.gov.sa/ar/help-and-supports",1]],
+["إضافة وحذف الموظفين من وثيقة التأمين",["https://my.gov.sa/ar/services/2849787",1]],
+["رخص السلامة للمنشآت",["https://my.gov.sa/ar/services/324617",0]],
+["الوكالات الإلكترونية",["https://my.gov.sa/ar/services/19916",1]],
+["تأشيرات الزيارة التجارية والتفويضات",["https://my.gov.sa/ar/services/319302",1]],
+["الاشتراك في مقيم وأبشر أعمال وتجديده",["https://www.absher.sa/",1]],
+["إصدار الإقامة",["https://my.gov.sa/ar/services/487367",0]],
+["تجديد الإقامة",["https://my.gov.sa/ar/services/487325",0]],
+["تأشيرة الخروج والعودة",["https://my.gov.sa/ar/services/269423",0]],
+["تأشيرة الخروج النهائي",["https://my.gov.sa/ar/services/269423",0]],
+["تقرير مقيم",["https://www.spa.gov.sa/w1263155",1]],
+["تراخيص وبطاقات تشغيل النقل",["https://my.gov.sa/ar/services/563488",1]],
+["التسجيل في الزكاة وضريبة الدخل",["https://zatca.gov.sa/ar/eServices/Pages/eServices-048.aspx",1]],
+["التسجيل في ضريبة القيمة المضافة",["https://www.zatca.gov.sa/ar/eServices/Pages/eservices-001.aspx",0]],
+["إقرارات ضريبة القيمة المضافة",["https://zatca.gov.sa/ar/eServices/Pages/eservices-009.aspx",0]],
+["الإقرار الزكوي",["https://zatca.gov.sa/ar/eServices/Documents/إقرار مكلفي التقديري.pdf#page=2",1]],
+["شهادة الزكاة وشهادة الضريبة",["https://zatca.gov.sa/ar/eServices/Pages/eServices-076.aspx",0]],
+["طلب تقسيط المستحقات",["https://zatca.gov.sa/ar/eservices/pages/eservices-035.aspx",1]],
+["الفوترة الإلكترونية",["https://zatca.gov.sa/ar/E-Invoicing/Pages/default.aspx",1]],
+["تسجيل العلامة التجارية",["https://www.saip.gov.sa/ar/services/trademarks/trademark-registration",0]],
+["العنوان الوطني للمنشأة",["https://my.gov.sa/ar/services/182793",1]]
+]);
+const revisedServices = {"إصدار الترخيص الاستثماري وتجديده":["التسجيل الاستثماري وتحديث البيانات","مراجعة متطلبات التسجيل للاستثمار ومتابعة تحديث بيانات المستثمر بحسب النشاط."],"إدارة التراخيص والمخالفات والاستشارات":["متابعة طلبات المستثمر وملاحظاته","تنظيم مستندات الطلب ومتابعة الملاحظات الإدارية الواردة من الجهة المختصة."],"عروض أسعار التأمين الطبي ومقارنتها":["تنظيم بيانات طلب التأمين الطبي","نرتب بيانات المنشأة لطلب عرض من جهة مرخصة يختارها العميل. لا نقدم وساطة أو توصيات تأمينية."],"إضافة وحذف الموظفين من وثيقة التأمين":["متابعة تحديث بيانات وثيقة التأمين","تنسيق طلب الإضافة أو الحذف مع مقدم التأمين الذي اختارته المنشأة، والقرار لمقدم التأمين."]};
+for (const service of SVC) {
+  const original = service.n;
+  const revision = revisedServices[original];
+  if (revision) {
+    service.n = revision[0];
+    service.d = revision[1];
+    serviceSources.set(service.n, serviceSources.get(original));
+  }
+}
+const sourcePanel = service => {
+  const pair = serviceSources.get(service.n);
+  if (!pair) return '';
+  const [url, related] = pair;
+  const host = new URL(url).hostname.replace(/^www\./, '');
+  return `<aside class="note-card note-card--about" style="margin-top:20px;overflow-wrap:anywhere"><h3>${related ? 'مرجع رسمي ذو صلة' : 'مرجع الإجراء'}</h3>
+    <p>${related ? 'يغطي هذا المرجع جانبًا من الخدمة أو يعرّف بالجهة. نحدد الإجراء المناسب لحالتك قبل التعاقد.' : 'راجع المتطلبات المحدثة لدى الجهة قبل تقديم الطلب.'}</p>
+    <a data-official href="${url}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 0;text-decoration:underline">فتح المرجع على <bdi>${host}</bdi> (نافذة جديدة)</a></aside>`;
+};
+const validIndex = (key, length) => {
+  const value = qp(key);
+  if (value === null) return 0;
+  return /^\d+$/.test(value) && Number(value) < length ? Number(value) : -1;
+};
+const missingPage = () => {
+  document.title = 'الرابط غير متاح | توضيح المعرفة';
+  return [C.Section('<h1>لم نجد الصفحة المطلوبة</h1><p>قد يكون الرابط غير مكتمل أو قديمًا.</p><a class="btn btn--primary" href="services.html">تصفح الخدمات</a> <a class="btn btn--outline" href="blog.html">دليل الأعمال</a>')];
+};
 const entHref = i => `entity.html?e=${i}`;
 const svcHref = i => `service-detail.html?s=${i}`;
 const entIdx = pre => { const i = ENT.findIndex(e => e.n.startsWith(pre)); return i < 0 ? 0 : i; };
@@ -152,7 +304,8 @@ REAL_T.directory = () => [
 ];
 
 REAL_T.entity = () => {
-  const ei = Math.min(+qp('e') || 0, ENT.length - 1), e = ENT[ei], list = SVC.map((s, i) => [s, i]).filter(([s]) => s.e === ei);
+  const ei = validIndex('e', ENT.length); if (ei < 0) return missingPage();
+  const e = ENT[ei], list = SVC.map((s, i) => [s, i]).filter(([s]) => s.e === ei);
   document.title = `${e.n} | توضيح المعرفة لخدمات الأعمال`; setDesc(`خدمات ${e.n} التي نساعدك في معرفة متطلباتها وتجهيز إجراءاتها ومتابعة تنفيذها عبر القنوات الرسمية.`);
   return [C.PHeadReal(`خدمات ${e.n}`, `${list.length} ${list.length > 10 ? 'خدمة' : 'خدمات'} نساعدك في معرفة متطلباتها وتجهيز إجراءاتها ومتابعة تنفيذها.`, [['الرئيسية', 'index.html'], ['جميع الخدمات', 'services.html'], [e.n]], ENT_LOGO[ei]),
     C.Section(`<div class="detail"><div><input class="search search--wide" id="svc-q" type="search" placeholder="ابحث عن خدمة في ${e.n}" aria-label="بحث"><p class="muted" id="svc-count" role="status"></p><div class="grid grid--svc grid--svcs" id="svc-grid">${list.map(([s, i]) => C.SvcCard(s, i, false)).join('')}</div><p class="empty" id="svc-empty" hidden>لا توجد خدمة مطابقة لبحثك.</p></div>${C.Side('تحتاج خدمة من ' + e.n + '؟', 'تواصل مع فريق توضيح المعرفة وحدد الإجراء الذي تحتاجه، وسنساعدك في مراجعة المتطلبات والمستندات اللازمة.', `أرغب في الاستفسار عن خدمات ${e.n}`)}</div>`).replace('class="container"', 'class="container container--wide"'),
@@ -165,11 +318,12 @@ const reqBlock = i => {
   if (!r) return `<div class="card card--real" style="padding:24px;margin-top:16px"><h2 class="h2s">المتطلبات والمستندات</h2><p class="muted">عند طلب الجهة أي مستندات لهذه الخدمة، نزوّدك بها ونوضح لك المطلوب منك. ثم نراجع معك بقية المستندات والمتطلبات قبل بدء التنفيذ.</p></div>`;
   const ul = a => `<ul class="ticks">${a.map(x => `<li>${C.ico('chk', 20)}${x}</li>`).join('')}</ul>`;
   const rows = [['قناة التقديم', r.ch], ['مدة الإنجاز', r.time]].filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
-  const docsTxt = r.docs.length ? ul(r.docs) : `<p>${r.docsNote || 'عند طلب الجهة أي مستندات، نزوّدك بها ثم نراجع معك بقية المستندات قبل التنفيذ.'}</p>`;
+  const docsTxt = r.docs.length ? ul(r.docs) : `<p>${r.docsNote || 'نوضح لك ما تطلبه الجهة من مستندات بحسب حالة المنشأة قبل التقديم.'}</p>`;
   return `<div class="card card--real" style="padding:24px;margin-top:16px"><h2 class="h2s">المتطلبات والخطوات</h2><dl class="dl">${rows}</dl>${(r.incl || []).length ? `<h3 class="h3s">ما تشمله الخدمة</h3>${ul(r.incl)}` : ''}${r.cond.length ? `<h3 class="h3s">الشروط</h3>${ul(r.cond)}` : ''}<h3 class="h3s">المستندات المطلوبة</h3>${docsTxt}${r.steps.length ? `<h3 class="h3s">خطوات الخدمة</h3><ol class="art-ol">${r.steps.map(x => `<li>${x}</li>`).join('')}</ol>` : ''}<p class="muted" style="margin-top:12px">المصدر: ${r.src}. قد تتغير المتطلبات، ونراجعها قبل تنفيذ طلبك.</p></div>`;
 };
 REAL_T.detail = () => {
-  const i = Math.min(+qp('s') || 0, SVC.length - 1), s = SVC[i], e = ENT[s.e], rel = SVC.map((x, k) => [x, k]).filter(([x, k]) => x.e === s.e && k !== i).slice(0, 6);
+  const i = validIndex('s', SVC.length); if (i < 0) return missingPage();
+  const s = SVC[i], e = ENT[s.e], rel = SVC.map((x, k) => [x, k]).filter(([x, k]) => x.e === s.e && k !== i).slice(0, 6);
   document.title = `${s.n} | توضيح المعرفة لخدمات الأعمال`;
   return [C.PHeadReal(s.n, s.d, [['الرئيسية', 'index.html'], ['جميع الخدمات', 'services.html'], [e.n, entHref(s.e)], [s.n]]),
     C.Section(`<div class="detail"><div>${s.t ? `<p>${tagCls(s.t)}</p>` : ''}<div class="card card--real" style="padding:24px"><h2 class="h2s">عن الخدمة</h2><p>${s.d}</p><dl class="dl"><dt>الجهة</dt><dd><a href="${entHref(s.e)}">${e.n}</a></dd></dl></div>
@@ -198,7 +352,8 @@ REAL_T.blog = () => { const cats = [...new Set(ART.map(a => a.cat))]; return [
   C.Section(`<div class="filters" role="group" aria-label="التصنيفات"><button class="chip" aria-pressed="true" data-cat="all">الكل</button>${cats.map(c => `<button class="chip" aria-pressed="false" data-cat="${c}">${c}</button>`).join('')}</div><div class="grid grid--3 grid--arts" id="art-grid">${ART.map(C.ArtCard).join('')}</div>`).replace('class="container"', 'class="container container--dir"'),
   C.Section(C.CTAReal(), 'sec--flush-top')]; };
 REAL_T.article = () => {
-  const a = ART.find(x => x.id === qp('a')) || ART.find(x => x.body) || ART[0];
+  const a = qp('a') === null ? ART.find(x => x.body) : ART.find(x => x.id === qp('a'));
+  if (!a) return missingPage();
   document.title = `${a.t} | توضيح المعرفة لخدمات الأعمال`; setDesc(a.d);
   const rel = ART.filter(x => x !== a && x.body).slice(0, 3);
   const body = a.body ? a.body.map(([k, v]) => k === 'h' ? `<h2 class="h2s">${v}</h2>` : k === 'h3' ? `<h3 class="h3s">${v}</h3>` : k === 'cta' ? `<p class="art-cta">${v}</p>` : k === 'ol' ? `<ol class="art-ol">${v.map(x => `<li>${x}</li>`).join('')}</ol>` : k === 'ul' ? `<ul class="art-ul">${v.map(x => `<li>${x}</li>`).join('')}</ul>` : `<p>${v}</p>`).join('') : `<p>هذا المقال قيد الإعداد وسيُنشر قريبًا.</p>`;
@@ -211,9 +366,234 @@ const _rb = window.REAL_BIND;
 window.REAL_BIND = () => { _rb && _rb(); const g = document.getElementById('art-grid'); if (!g) return; document.querySelectorAll('[data-cat]').forEach(b => { if (b.tagName !== 'BUTTON') return; b.addEventListener('click', () => { document.querySelectorAll('button[data-cat]').forEach(x => x.setAttribute('aria-pressed', x === b)); [...g.children].forEach(c => c.hidden = b.dataset.cat !== 'all' && c.dataset.cat !== b.dataset.cat); }); }); };
 
 /* Packages page */
-C.PkgCard = p => `<article class="card card--real pkg${p.feat ? ' pkg--feat' : ''}">${p.feat ? '<span class="pkg__badge">الأكثر طلبًا</span>' : ''}<h3>${p.n}</h3><p class="pkg__tag">${p.aud}</p><div class="pkg__price"><b>${p.price}</b><span>ريال شهريًا</span></div><div class="pkg__meta"><span>${p.plat} منصات</span><span>${p.svc} خدمة</span></div><p>${p.d}</p><a class="btn ${p.feat ? 'btn--primary' : 'btn--outline'}" href="${WA}?text=${encodeURIComponent(p.wa)}" target="_blank" rel="noopener">${p.btn}</a><div class="pkg__svc"><b>الخدمات المشمولة</b>${p.base ? `<p class="pkg__base">${p.base}</p>` : ''}${p.g.map(([t, l]) => `<details class="acc acc--pkg"><summary>${t}</summary><div class="in"><ul class="art-ul pkg__ul">${l.map(x => `<li>${x}</li>`).join('')}</ul></div></details>`).join('')}</div></article>`;
+// Monthly plan terms and scope. One source for cards and comparison.
+const monthlyPlans = [
+ {
+  "n": "الباقة الفضية",
+  "aud": "المنشآت الجديدة والصغيرة",
+  "price": "990",
+  "d": "لمنشأة واحدة تحتاج إلى متابعة العقود والرخص والإقامات والسجل التجاري.",
+  "base": "",
+  "g": [
+   [
+    "منصة قوى",
+    [
+     "التسجيل",
+     "رخص العمل",
+     "المهن",
+     "شهادة السعودة",
+     "عقود العمل",
+     "التأشيرات الفورية",
+     "نقل الخدمات",
+     "تجديد اشتراك قوى"
+    ]
+   ],
+   [
+    "التأمينات الاجتماعية",
+    [
+     "إضافة مدير حساب فرع",
+     "تسجيل الموظفين",
+     "استكمال بيانات الموظفين",
+     "تحديث الأجور",
+     "شهادة الالتزام"
+    ]
+   ],
+   [
+    "وزارة التجارة",
+    [
+     "التأكيد السنوي لبيانات السجل التجاري وتعديلها"
+    ]
+   ],
+   [
+    "أبشر ومقيم",
+    [
+     "إصدار الإقامات وتجديدها",
+     "تأشيرة الخروج والعودة",
+     "تأشيرة الخروج النهائي",
+     "توصيل المستندات",
+     "تجديد أبشر أعمال"
+    ]
+   ],
+   [
+    "الزكاة والضريبة",
+    [
+     "التسجيل في ضريبة القيمة المضافة",
+     "الإقرارات الربع سنوية",
+     "تحديث بيانات الرقم المميز",
+     "التسجيل في الزكاة والدخل"
+    ]
+   ],
+   [
+    "منصة سلامة",
+    [
+     "إصدار ترخيص السلامة وتجديده"
+    ]
+   ]
+  ],
+  "btn": "اطلب الباقة الفضية",
+  "wa": "أرغب في عرض الباقة الفضية بسعر 990 ريال شهريًا. عدد الموظفين: ",
+  "staff": 5,
+  "requests": 6
+ },
+ {
+  "n": "الباقة الذهبية",
+  "aud": "المنشآت النامية",
+  "price": "1,690",
+  "feat": true,
+  "d": "كل ما في الفضية، مضافًا إليه الرخص التجارية عبر بلدي، وحماية الأجور، وتقارير الالتزام، وخدمات إضافية في كل منصة.",
+  "base": "كل ما في الباقة الفضية، ويضاف:",
+  "g": [
+   [
+    "منصة قوى",
+    [
+     "التقارير الشهرية",
+     "نسبة التزام المنشأة"
+    ]
+   ],
+   [
+    "التأمينات الاجتماعية",
+    [
+     "استكمال بيانات المنشأة",
+     "إدارة المشرفين والملّاك"
+    ]
+   ],
+   [
+    "وزارة التجارة",
+    [
+     "إصدار السجل التجاري وإلغاؤه",
+     "استخراج السجل التجاري"
+    ]
+   ],
+   [
+    "منصة بلدي (جديدة)",
+    [
+     "إصدار الرخصة التجارية وتجديدها وإلغاؤها وتعديلها",
+     "طباعة رمز QR"
+    ]
+   ],
+   [
+    "أبشر ومقيم",
+    [
+     "متابعة حالة بلاغات الانقطاع",
+     "تقرير مقيم"
+    ]
+   ],
+   [
+    "الزكاة والضريبة",
+    [
+     "متابعة حالة الإقرارات التي تعتمدها المنشأة",
+     "شهادات الزكاة والقيمة المضافة"
+    ]
+   ],
+   [
+    "حماية الأجور (جديدة)",
+    [
+     "الاشتراك",
+     "التسجيل في مدد",
+     "رفع الرواتب شهريًا",
+     "تحديث بيانات الموظفين",
+     "رفع ملاحظة حماية الأجور"
+    ]
+   ]
+  ],
+  "btn": "اطلب الباقة الذهبية",
+  "wa": "أرغب في عرض الباقة الذهبية بسعر 1,690 ريال شهريًا. عدد الموظفين: ",
+  "staff": 15,
+  "requests": 12
+ },
+ {
+  "n": "الباقة البلاتينية",
+  "aud": "المنشآت متعددة الإجراءات",
+  "price": "2,990",
+  "d": "تشمل الذهبية مع متابعة الاستثمار والشهادات الصحية ودعم التوظيف وجلستين إرشاديتين شهريًا.",
+  "base": "كل ما في الباقة الذهبية، ويضاف:",
+  "g": [
+   [
+    "منصة قوى",
+    [
+     "لائحة تنظيم العمل",
+     "حاسبة نهاية الخدمة",
+     "موعد مكتب العمل",
+     "مخالفات المنشأة",
+     "نطاقات الاستقطاب ورصيدها"
+    ]
+   ],
+   [
+    "التأمينات الاجتماعية",
+    [
+     "تعديل بيانات المنشأة",
+     "طلب تقسيط المديونية",
+     "تغيير الكيان القانوني",
+     "الإعفاء من غرامات التأخير"
+    ]
+   ],
+   [
+    "وزارة التجارة",
+    [
+     "حجز الاسم التجاري",
+     "مواءمة الشركات",
+     "رخص التخفيضات"
+    ]
+   ],
+   [
+    "منصة بلدي",
+    [
+     "نقل ملكية الرخصة",
+     "الشهادات الصحية (إصدار وتجديد)",
+     "الاعتراض على المخالفات",
+     "تصريح النشاط لمدة 24 ساعة"
+    ]
+   ],
+   [
+    "أبشر ومقيم",
+    [
+     "التسجيل في مقيم",
+     "تحديث المعلومات",
+     "تعديل الاسم المترجم"
+    ]
+   ],
+   [
+    "الزكاة والضريبة",
+    [
+     "طلب خطة التقسيط"
+    ]
+   ],
+   [
+    "منصة سلامة",
+    [
+     "تحديث بيانات الترخيص"
+    ]
+   ],
+   [
+    "الاستشارات (جديدة)",
+    [
+     "جلستان إرشاديتان شهريًا في إجراءات المنصات"
+    ]
+   ],
+   [
+    "وزارة الاستثمار (جديدة)",
+    [
+     "متابعة بيانات التسجيل الاستثماري وتحديثها"
+    ]
+   ],
+   [
+    "صندوق تنمية الموارد البشرية (جديد)",
+    [
+     "التسجيل في منصة طاقات لدعم التوطين"
+    ]
+   ]
+  ],
+  "btn": "اطلب الباقة البلاتينية",
+  "wa": "أرغب في عرض الباقة البلاتينية بسعر 2,990 ريال شهريًا. عدد الموظفين: ",
+  "staff": 30,
+  "requests": 24
+ }
+];
+C.PkgCard = p => `<article class="card card--real pkg${p.feat ? ' pkg--feat' : ''}">${p.feat ? '<span class="pkg__badge">للمنشآت النامية</span>' : ''}<h3>${p.n}</h3><p class="pkg__tag">${p.aud}</p><div class="pkg__price"><b>${p.price}</b><span>ريال شهريًا</span></div><div class="pkg__meta"><span>${p.staff === 5 ? "حتى 5 موظفين" : `حتى ${p.staff} موظفًا`}</span><span>${p.requests === 6 ? "6 طلبات" : `${p.requests} طلبًا`} شهريًا</span></div><p>${p.d}</p><a class="btn ${p.feat ? 'btn--primary' : 'btn--outline'}" href="${WA}?text=${encodeURIComponent(p.wa)}" target="_blank" rel="noopener">${p.btn}</a><div class="pkg__svc"><b>الخدمات المشمولة</b>${p.base ? `<p class="pkg__base">${p.base}</p>` : ''}${p.g.map(([t, l]) => `<details class="acc acc--pkg"><summary>${t}</summary><div class="in"><ul class="art-ul pkg__ul">${l.map(x => `<li>${x}</li>`).join('')}</ul></div></details>`).join('')}</div></article>`;
 const PKG_FAQ = [
-  ['ما مدة الباقة؟', 'الباقات شهرية بعقد سنوي.'],
+  ['كيف يُحتسب الطلب؟', 'الطلب إجراء واحد لموظف واحد أو للمنشأة على منصة واحدة. متابعة الإجراء نفسه واستكمال نواقصه ضمن الطلب. رفع ملف الأجور الشهري للمنشأة طلب واحد.'],
+  ['ماذا لو تجاوزت الحد الشهري؟', 'نقدّم عرضًا مستقلًا قبل أي عمل إضافي. لا تُرحّل الطلبات غير المستخدمة. للمنشآت التي تتجاوز 30 موظفًا أو لها عدة فروع نعد عرضًا مخصصًا.'],
+  ['ما مدة الباقة؟', 'الاشتراك لشهر واحد من تاريخ البدء المتفق عليه، ويتجدد بموافقتك فقط.'],
   ['هل أستطيع الانتقال إلى باقة أعلى؟', 'نعم، يمكنك الانتقال إلى باقة أعلى متى احتجت.'],
   ['هل رسوم الجهات الحكومية داخلة في السعر؟', 'لا، تُسدَّد الرسوم التي تفرضها الجهات الحكومية وفق ما تعلنه كل جهة.'],
   ['هل أحتاج إلى تفويض؟', 'نعم، نعمل بتفويضك النظامي وعبر القنوات الرسمية فقط.'],
@@ -223,14 +603,14 @@ const PKG_FAQ = [
 REAL_T.packages = () => {
   document.title = 'باقات الخدمات الحكومية | توضيح المعرفة لخدمات الأعمال';
   const ck = v => v === true ? '✓' : v || '—';
-  const rows = [['السعر شهريًا', '2,250', '3,400', '5,000'], ['عدد المنصات', 7, 9, 12], ['عدد الخدمات', 30, 54, 81], ['قوى والتأمينات والزكاة', true, true, true], ['الرخص التجارية (بلدي)', 0, true, true], ['حماية الأجور (مدد)', 0, true, true], ['الشهادات الصحية وتصاريح النشاط', 0, 0, true], ['الاستثمار وصندوق الموارد البشرية', 0, 0, true], ['الاستشارات الحكومية', 0, 0, '30 استشارة']];
+  const rows = [['الأتعاب الشهرية بالريال', ...monthlyPlans.map(p => p.price)], ['الحد الأعلى للموظفين', ...monthlyPlans.map(p => p.staff)], ['الطلبات شهريًا', ...monthlyPlans.map(p => p.requests)], ['قوى والتأمينات والزكاة', true, true, true], ['الرخص التجارية (بلدي)', 0, true, true], ['حماية الأجور (مدد)', 0, true, true], ['الشهادات الصحية وتصاريح النشاط', 0, 0, true], ['الاستثمار وصندوق الموارد البشرية', 0, 0, true], ['الاستشارات الحكومية', 0, 0, 'جلستان شهريًا']];
   const side = C.Side('اطلب باقتك عبر واتساب', 'أخبرنا بنشاطك وعدد موظفيك، ونرشّح لك الباقة المناسبة ونبدأ التنفيذ.', 'أرغب في الاستفسار عن باقات الخدمات الحكومية');
   return [
   C.PHeadReal('باقات الخدمات الحكومية', 'ثلاث باقات شهرية تتولى إجراءات منصاتك الحكومية ومتابعتها، لتتفرغ لإدارة نشاطك. اختر ما يناسب حجم منشأتك.', [['الرئيسية', 'index.html'], ['الباقات']]),
   C.Section(`<div class="svc-ov"><div class="svc-main svc-main--pkg"><div class="svc-blk"><div class="split split--about"><div>${C.SH('', 'منصات حكومية متعددة.. ومتابعة واحدة', '')}<p>قوى والتأمينات ووزارة التجارة وبلدي وأبشر والزكاة والضريبة، لكل منصة إجراءاتها ومواعيدها. في توضيح المعرفة نتولى هذه المتابعة عنك: نجهّز الطلبات ونقدّمها عبر القنوات الرسمية، ونتابعها حتى صدور النتيجة، وننبّهك بالتجديدات والمواعيد المهمة قبل أن تفوت.</p></div><ul class="ticks">${['متابعة شهرية منتظمة لإجراءات منشأتك.', 'نعمل نيابةً عنك وفق تفويضك، وعبر القنوات الرسمية فقط.', 'تواصل مباشر عبر واتساب مع فريق يعرف منشأتك.', 'باقة تكبر معك: انتقل إلى باقة أعلى متى احتجت.'].map(x => `<li>${C.ico('chk', 20)}${x}</li>`).join('')}</ul></div></div>
-    <div class="svc-blk">${C.SH('اختر باقتك', 'ثلاث باقات تناسب حجم منشأتك', 'الأسعار شهرية بعقد سنوي، ولا تشمل الرسوم التي تفرضها الجهات الحكومية نفسها.')}<div class="grid grid--3 grid--pkg">${PKG.map(C.PkgCard).join('')}</div></div>
+    <div class="svc-blk">${C.SH('اختر باقتك', 'ثلاث باقات تناسب حجم منشأتك', 'الأتعاب شهرية لمنشأة واحدة وفرع واحد، وتشمل ضريبة القيمة المضافة إن انطبقت. رسوم الجهات واشتراكات المنصات منفصلة.')}<div class="grid grid--3 grid--pkg">${monthlyPlans.map(C.PkgCard).join('')}</div></div>
     <div class="svc-blk">${C.SH('المقارنة', 'الفرق بين الباقات', '')}<div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">الميزة</th><th scope="col">الفضية</th><th scope="col">الذهبية</th><th scope="col">البلاتينية</th></tr></thead><tbody>${rows.map(([k, a, b, c]) => `<tr><th scope="row" style="background:#fff">${k}</th><td>${ck(a)}</td><td>${ck(b)}</td><td>${ck(c)}</td></tr>`).join('')}</tbody></table></div></div>
-    <div class="svc-blk"><div class="split split--about"><div>${C.SH('', 'كيف أختار باقتي؟', '')}<ul class="ticks">${['منشأة جديدة أو صغيرة وتحتاج الأساسيات: الفضية.', 'منشأة تنمو ولديها رخص تجارية وموظفون: الذهبية.', 'شركة كبيرة بإجراءات متعددة واحتياج استشاري: البلاتينية.', 'لست متأكدًا؟ أخبرنا بنشاطك وعدد موظفيك عبر واتساب، ونرشّح لك الأنسب.'].map(x => `<li>${C.ico('chk', 20)}${x}</li>`).join('')}</ul></div><aside class="note-card note-card--about"><h3>ما الذي لا تشمله الباقات؟</h3><p>الرسوم التي تفرضها الجهات الحكومية، فهي تُسدَّد وفق ما تعلنه كل جهة. والخدمات خارج القوائم أعلاه، ويمكن طلبها منفصلة. ولا نضمن قبول أي طلب أو سرعة صدوره، فالقرار للجهة المختصة. ولا ننفّذ شيئًا إلا بتفويضك وموافقتك.</p></aside></div></div>
+    <div class="svc-blk"><div class="split split--about"><div>${C.SH('', 'كيف أختار باقتي؟', '')}<ul class="ticks">${['منشأة جديدة أو صغيرة وتحتاج الأساسيات: الفضية.', 'منشأة تنمو ولديها رخص تجارية وموظفون: الذهبية.', 'حتى 30 موظفًا وإجراءات متعددة: البلاتينية.', 'لست متأكدًا؟ أخبرنا بنشاطك وعدد موظفيك عبر واتساب، ونرشّح لك الأنسب.'].map(x => `<li>${C.ico('chk', 20)}${x}</li>`).join('')}</ul></div><aside class="note-card note-card--about"><h3>ما الذي لا تشمله الباقات؟</h3><p>الرسوم التي تفرضها الجهات الحكومية، فهي تُسدَّد وفق ما تعلنه كل جهة. ولا تشمل الباقات المحاسبة أو إعداد الإقرارات أو التمثيل القانوني أو الوساطة التأمينية أو الخدمات خارج القوائم أعلاه، ويمكن طلبها منفصلة. ولا نضمن قبول أي طلب أو سرعة صدوره، فالقرار للجهة المختصة. ولا ننفّذ شيئًا إلا بتفويضك وموافقتك.</p></aside></div></div>
     <div class="svc-blk">${C.SH('الأسئلة الشائعة', 'إجابات عن الباقات', '')}<div>${PKG_FAQ.map(([q, a]) => `<details class="acc"><summary>${q}</summary><div class="in"><p>${a}</p></div></details>`).join('')}</div></div></div>${side}</div>`),
   C.Section(C.CTAReal(), 'sec--flush-top')
   ];
@@ -293,6 +673,7 @@ const LEGAL = {
     ['h', 'نطاق السياسة'], ['p', 'تنطبق هذه السياسة على موقع توضيح المعرفة لخدمات الأعمال وعلى البيانات التي تزودنا بها عند التواصل معنا أو طلب خدماتنا.'],
     ['h', 'البيانات التي نجمعها'], ['ul', ['بيانات التواصل: الاسم ورقم الجوال واسم المنشأة.', 'بيانات الطلب: الخدمة المطلوبة وتفاصيلها والمستندات اللازمة لتنفيذها.', 'ما ترسله لنا عبر واتساب أو نموذج الطلب.']],
     ['h', 'كيف نستخدم بياناتك'], ['p', 'نستخدم بياناتك للرد على استفساراتك، ومراجعة طلبك، وتنفيذ الخدمة المتفق عليها ومتابعتها. لا نستخدمها لأي غرض آخر دون موافقتك.'],
+    ['h', 'نموذج واتساب'], ['p', 'عند المتابعة تنتقل الحقول إلى واتساب ضمن رابط الرسالة وقد تظهر في سجل المتصفح. يخضع استخدام واتساب لسياسة مزوّده. يمكنك التواصل هاتفيًا بدلًا من النموذج. لا تشارك رموز التحقق أو كلمات المرور.'],
     ['h', 'المشاركة مع الغير'], ['p', 'لا نبيع بياناتك. قد تُقدَّم بعض البيانات والمستندات إلى الجهات الحكومية المختصة بالقدر اللازم لتنفيذ طلبك فقط، أو عند وجود التزام نظامي.'],
     ['h', 'حماية البيانات وحفظها'], ['p', 'نتخذ إجراءات معقولة لحماية البيانات والمستندات من الوصول غير المصرح به، ونحتفظ بها للمدة اللازمة لتقديم الخدمة أو للوفاء بالالتزامات النظامية.'],
     ['h', 'حقوقك'], ['p', 'يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها ما لم يمنع ذلك التزام نظامي، عبر التواصل معنا على واتساب أو البريد الإلكتروني.'],
@@ -307,6 +688,7 @@ const LEGAL = {
     ['h', 'التزامات العميل'], ['p', 'يلتزم العميل بتقديم بيانات ومستندات صحيحة وكاملة، ويتحمل مسؤولية صحتها. قد يؤدي النقص أو عدم الدقة إلى تأخير الطلب أو رفضه.'],
     ['h', 'حدود المسؤولية'], ['p', 'لا نضمن قبول أي طلب أو سرعة صدوره، فالقرار يخضع للأنظمة والجهات المختصة. ونوضح لك مسبقًا ما يدخل في نطاق الخدمة وما لا يدخل فيه.'],
     ['h', 'الرسوم'], ['p', 'تُوضَّح رسوم خدماتنا قبل البدء. وما تفرضه الجهات الحكومية من رسوم يُحدَّد وفق ما تعلنه الجهة، ويُبيَّن للعميل قبل التنفيذ.'],
+    ['h', 'الاشتراك والأسعار'], ['p', 'نثبت نطاق العمل وموعد البدء والأتعاب وأي رسوم خارجية كتابة قبل الدفع. الاشتراك لشهر واحد ولا يتجدد تلقائيًا. لا نضيف أي تكلفة دون موافقة مسبقة. لا يغيّر تحديث الموقع اتفاقًا قائمًا.'],
     ['h', 'سياسة الاسترداد'], ['p', 'تُطبَّق سياسة الاسترداد المنشورة في صفحتها، وهي جزء لا يتجزأ من هذه الشروط.'],
     ['h', 'النظام المطبّق'], ['p', 'تخضع هذه الشروط للأنظمة المعمول بها في المملكة العربية السعودية، وتُنظر أي منازعة أمام الجهة القضائية المختصة فيها.'],
     ['h', 'التعديل'], ['p', 'قد نحدّث هذه الشروط من وقت لآخر، ويُعدّ استمرارك في استخدام الموقع بعد النشر موافقةً على التحديث.']]],
@@ -315,7 +697,8 @@ const LEGAL = {
     ['h', 'قبل بدء التنفيذ'], ['p', 'إذا سدّد العميل رسوم الخدمة ثم رغب في الإلغاء قبل أن نباشر تنفيذها، تُستردّ له الرسوم المدفوعة.'],
     ['h', 'بعد بدء التنفيذ'], ['p', 'بعد مباشرة التنفيذ تُحتسب الأعمال المنجزة فعلًا، وتُراجَع الرسوم المتبقية بالاتفاق مع العميل.'],
     ['h', 'رسوم الجهات الحكومية'], ['p', 'الرسوم التي سُدّدت فعلًا إلى جهة حكومية تخضع لسياسة تلك الجهة في الاسترداد، ولا نتحكم فيها.'],
-    ['h', 'طريقة الطلب'], ['p', 'يُقدَّم طلب الاسترداد عبر واتساب 0535448100، ونردّ عليك بالإجراء المناسب بعد مراجعة الطلب.']]]
+    ['h', 'إلغاء الاشتراك'], ['p', 'يمكن عدم التجديد دون رسوم. للإلغاء خلال الشهر نوضح لك كتابة الأعمال المنجزة وتكلفتها وفق العرض المتفق عليه والمبلغ المتبقي وطريقة رده وموعده. لا تنتقص هذه السياسة من الحقوق النظامية المطبقة.'],
+    ['h', 'طريقة الطلب'], ['p', 'أرسل رقم الطلب وسبب الإلغاء دون بيانات بنكية أو رموز تحقق عبر واتساب 0535448100، ونردّ عليك بالإجراء المناسب بعد مراجعة الطلب.']]]
 };
 const legalPage = k => () => {
   const [t, sub, blocks] = LEGAL[k]; document.title = `${t} | توضيح المعرفة لخدمات الأعمال`;
@@ -355,7 +738,8 @@ const SVC_FAQ = s => [
 ];
 const txtBlock = t => `<h2 class="h2s">ما هي الخدمة؟</h2><p class="svc-lead">${t.what}</p><h3 class="h3s">متى تحتاجها؟</h3><p>${t.when}</p><h3 class="h3s">كيف نخدمك؟</h3><p>${t.how}</p><h3 class="h3s">ما نحتاجه منك</h3><p>${t.need}</p><h3 class="h3s">ما يميز التنفيذ معنا</h3><p>${t.why}</p>`;
 REAL_T.detail = () => {
-  const i = Math.min(+qp('s') || 0, SVC.length - 1), s = SVC[i], e = ENT[s.e], r = (window.REQ || {})[i], t = (window.TXT || {})[i];
+  const i = validIndex('s', SVC.length); if (i < 0) return missingPage();
+  const s = SVC[i], e = ENT[s.e], r = (window.REQ || {})[i], t = (window.TXT || {})[i];
   const rel = SVC.map((x, k) => [x, k]).filter(([x, k]) => x.e === s.e && k !== i).slice(0, 6);
   const ul = a => `<ul class="ticks">${a.map(x => `<li>${C.ico('chk', 20)}${x}</li>`).join('')}</ul>`;
   const msg = `أرغب في خدمة: ${s.n} (${e.n})`;
@@ -383,6 +767,6 @@ REAL_T.detail = () => {
   const faq = `<div id="faq"></div>${C.SH('الأسئلة الشائعة', 'إجابات تساعدك قبل طلب الخدمة', '')}<div>${SVC_FAQ(s).map(([q, a]) => `<details class="acc"><summary>${q}</summary><div class="in"><p>${a}</p></div></details>`).join('')}</div>`;
   const relB = rel.length ? `<div class="svc-blk">${C.SH('خدمات مرتبطة', `خدمات أخرى من ${e.n}`, '')}<div class="grid grid--svc">${rel.map(([x, kk]) => C.SvcCard(x, kk, false)).join('')}</div></div>` : '';
   return [hero,
-    C.Section(`<div class="svc-ov"><div class="svc-main">${overview}<div class="svc-blk">${why}</div><div class="svc-blk">${C.SH('المتطلبات', 'ما تحتاج معرفته عن الخدمة', '')}${reqs}</div><div class="svc-blk">${C.SH('آلية العمل', 'كيف ننفذ طلبك', '')}${C.StepsReal()}</div>${relB}<div class="svc-blk">${faq}</div></div>${sideBox}</div>`),
+    C.Section(`<div class="svc-ov"><div class="svc-main">${overview}<div class="svc-blk">${why}</div><div class="svc-blk">${C.SH('المتطلبات', 'ما تحتاج معرفته عن الخدمة', '')}${reqs}${sourcePanel(s)}</div><div class="svc-blk">${C.SH('آلية العمل', 'كيف ننفذ طلبك', '')}${C.StepsReal()}</div>${relB}<div class="svc-blk">${faq}</div></div>${sideBox}</div>`),
     C.Section(C.CTAReal(), 'sec--flush-top')];
 };
