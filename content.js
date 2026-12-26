@@ -197,9 +197,9 @@ const serviceSources = new Map([
 ["تعديل رخصة تجارية",["https://my.gov.sa/ar/services/21521",0]],
 ["نقل ملكية رخصة تجارية",["https://my.gov.sa/ar/services/21458",0]],
 ["إلغاء رخصة تجارية",["https://momah.gov.sa/ar/e-services/cancellation-business-license",0]],
-["إصدار وتجديد الشهادات الصحية",["https://my.gov.sa/ar/services/23921",1]],
+["إصدار وتجديد الشهادات الصحية",["https://momah.gov.sa/ar/e-services/issuance-health-certificate",1]],
 ["إصدار رخصة إشغال رصيف",["https://my.gov.sa/ar/services/25583",0]],
-["إصدار رخصة عربات متنقلة",["https://my.gov.sa/ar/services/21224",0]],
+["إصدار رخصة عربات متنقلة",["https://momah.gov.sa/ar/e-services/non-food-mobile-cart-permit",1]],
 ["إصدار تصريح 24 ساعة",["https://my.gov.sa/services/21398",0]],
 ["رخصة اللوحة الإعلانية",["https://ars.gov.sa/ar/Content/SingleService/إصدار-رخصة-تشغيلية-للوحة-دعائية-أو-إعلانية",1]],
 ["الاعتراض على المخالفات البلدية",["https://momah.gov.sa/ar/node/15103",1]],
@@ -324,6 +324,14 @@ const serviceSourceRoutes = new Map(Object.entries({
       "طلب الإعفاء من غرامات التأخير",
       "https://beta.gosi.gov.sa/services/business/Waive_Establishment_Penalty"
     ]
+  ],
+  "إصدار وتجديد الشهادات الصحية": [
+    ["إصدار شهادة صحية — بلدي", "https://momah.gov.sa/ar/e-services/issuance-health-certificate"],
+    ["تجديد شهادة صحية — بلدي", "https://momah.gov.sa/ar/e-services/renewal-health-certificate"]
+  ],
+  "إصدار رخصة عربات متنقلة": [
+    ["تصريح عربة متنقلة غير غذائية للمنشآت — بلدي", "https://momah.gov.sa/ar/e-services/non-food-mobile-cart-permit"],
+    ["رخصة عربة متنقلة لمقدم طلب دون رخصة تجارية (المسار الفردي) — بلدي", "https://momah.gov.sa/ar/e-services/mobile-cart-license-issuance"]
   ],
   "العنوان الوطني للمنشأة": [
     ["تسجيل عنوان الأعمال المعتمد — سبل", "https://splonline.com.sa/ar/services-catalogue/servicenew04/"],
