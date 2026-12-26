@@ -240,8 +240,8 @@ const serviceSources = new Map([
 ["الاشتراك في مقيم وأبشر أعمال وتجديده",["https://www.absher.sa/",1]],
 ["إصدار الإقامة",["https://my.gov.sa/ar/services/487367",0]],
 ["تجديد الإقامة",["https://my.gov.sa/ar/services/487325",0]],
-["تأشيرة الخروج والعودة",["https://my.gov.sa/ar/services/269423",0]],
-["تأشيرة الخروج النهائي",["https://my.gov.sa/ar/services/269423",0]],
+["تأشيرة الخروج والعودة",["https://www.absher.sa/wps/wcm/connect/business/business%2Bportal/eservices%2Buser%2Bguide%2Bar/electronic%2Bservices/services_3_ar",0]],
+["تأشيرة الخروج النهائي",["https://www.absher.sa/wps/wcm/connect/business/business%20portal/eservices%20user%20guide%20ar/electronic%20services/services_4_ar?1dmy=&current=true&urile=wcm%3Apath%3A%2FBusiness%2BPortal%2FeServices%2BUser%2BGuide%2FElectronic%2BServices%2F",0]],
 ["تقرير مقيم",["https://www.spa.gov.sa/w1263155",1]],
 ["تراخيص وبطاقات تشغيل النقل",["https://my.gov.sa/ar/services/563488",1]],
 ["التسجيل في الزكاة وضريبة الدخل",["https://zatca.gov.sa/ar/eServices/Pages/eServices-048.aspx",1]],
@@ -252,7 +252,7 @@ const serviceSources = new Map([
 ["طلب تقسيط المستحقات",["https://zatca.gov.sa/ar/eservices/pages/eservices-035.aspx",1]],
 ["الفوترة الإلكترونية",["https://zatca.gov.sa/ar/E-Invoicing/Pages/default.aspx",1]],
 ["تسجيل العلامة التجارية",["https://www.saip.gov.sa/ar/services/trademarks/trademark-registration",0]],
-["العنوان الوطني للمنشأة",["https://my.gov.sa/ar/services/182793",1]]
+["العنوان الوطني للمنشأة",["https://splonline.com.sa/ar/services-catalogue/servicenew04/",0]]
 ]);
 const revisedServices = {"إصدار الترخيص الاستثماري وتجديده":["التسجيل الاستثماري وتحديث البيانات","مراجعة متطلبات التسجيل للاستثمار ومتابعة تحديث بيانات المستثمر بحسب النشاط."],"إدارة التراخيص والمخالفات والاستشارات":["متابعة طلبات المستثمر وملاحظاته","تنظيم مستندات الطلب ومتابعة الملاحظات الإدارية الواردة من الجهة المختصة."],"عروض أسعار التأمين الطبي ومقارنتها":["تنظيم بيانات طلب التأمين الطبي","نرتب بيانات المنشأة لطلب عرض من جهة مرخصة يختارها العميل. لا نقدم وساطة أو توصيات تأمينية."],"إضافة وحذف الموظفين من وثيقة التأمين":["متابعة تحديث بيانات وثيقة التأمين","تنسيق طلب الإضافة أو الحذف مع مقدم التأمين الذي اختارته المنشأة، والقرار لمقدم التأمين."]};
 for (const service of SVC) {
@@ -324,6 +324,10 @@ const serviceSourceRoutes = new Map(Object.entries({
       "طلب الإعفاء من غرامات التأخير",
       "https://beta.gosi.gov.sa/services/business/Waive_Establishment_Penalty"
     ]
+  ],
+  "العنوان الوطني للمنشأة": [
+    ["تسجيل عنوان الأعمال المعتمد — سبل", "https://splonline.com.sa/ar/services-catalogue/servicenew04/"],
+    ["تعديل عنوان المنشأة — الأسئلة الشائعة لسبل", "https://splonline.com.sa/ar/faq/"]
   ],
   "طلب تقسيط المستحقات": [
     [
