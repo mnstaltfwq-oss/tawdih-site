@@ -90,7 +90,7 @@ C.ArticlesReal = () => `<div class="grid grid--3">${[
   ['إدارة المنصات الحكومية', 'إدارة المنصات الحكومية للمنشآت: كيف تنظم خدماتك وتجديداتك؟', 'تعرّف على أهمية تنظيم المنصات الحكومية ومتابعة الطلبات والمواعيد المرتبطة بتشغيل منشأتك.']
 ].map(([c, t, d]) => `<a class="card card--article card--real card--art" href="article.html"><div class="ph"></div><div class="body"><div class="eyebrow">${c}</div><h3>${t}</h3><p>${d}</p><span class="more">اقرأ المقال ${C.ico('arr', 18)}</span></div></a>`).join('')}</div><div style="text-align:center;margin-top:28px"><a class="btn btn--outline" href="blog.html">استعرض جميع المقالات</a></div>`;
 
-C.CTAReal = () => `<div class="band band--real"><div style="flex:1"><h2>جاهز ترتّب إجراءات منشأتك؟</h2><p>خلّ وقتك لتطوير أعمالك، ودع توضيح المعرفة تساعدك في متابعة خدمات منشأتك وإجراءاتها الحكومية.</p><p>ابدأ بطلب الخدمة التي تحتاجها، وسنوضح لك المتطلبات والخطوات المناسبة.</p></div><div class="band__btns">${wab('تواصل معنا عبر واتساب', 'btn--outline')}<a class="btn btn--ghost" href="#request">إرسال طلب خدمة</a></div></div>`;
+C.CTAReal = (requestHref = 'contact.html#request') => `<div class="band band--real"><div style="flex:1"><h2>جاهز ترتّب إجراءات منشأتك؟</h2><p>خلّ وقتك لتطوير أعمالك، ودع توضيح المعرفة تساعدك في متابعة خدمات منشأتك وإجراءاتها الحكومية.</p><p>ابدأ بطلب الخدمة التي تحتاجها، وسنوضح لك المتطلبات والخطوات المناسبة.</p></div><div class="band__btns">${wab('تواصل معنا عبر واتساب', 'btn--outline')}<a class="btn btn--ghost" href="${requestHref}">إرسال طلب خدمة</a></div></div>`;
 
 C.RequestForm = () => `<div class="req" id="request"><div class="sh sh--real"><div class="eyebrow">اطلب استشارتك</div><h2>خلّنا نفهم احتياج منشأتك</h2><p>عندك استفسار عن خدمة حكومية أو إجراء يخص منشأتك؟ أرسل لنا تفاصيل طلبك، وسنراجع الاستفسار ونوضح لك طريقة البدء والخطوات المناسبة.</p></div>
 <form class="form card req__form" novalidate data-wa>
@@ -98,8 +98,8 @@ C.RequestForm = () => `<div class="req" id="request"><div class="sh sh--real"><d
 <div class="field"><label for="r-name">الاسم الكامل</label><input id="r-name" name="name" required placeholder="أدخل اسمك" autocomplete="name"><div class="err" role="alert">حقل مطلوب</div></div>
 <div class="field"><label for="r-co">اسم المنشأة</label><input id="r-co" name="co" required placeholder="اسم المؤسسة أو الشركة" autocomplete="organization"><div class="err" role="alert">حقل مطلوب</div></div>
 <div class="field"><label for="r-tel">رقم الجوال</label><input id="r-tel" name="tel" type="tel" inputmode="tel" required placeholder="05XXXXXXXX" autocomplete="tel"><div class="err" role="alert">حقل مطلوب</div></div>
-<div class="field"><label for="r-gov">الجهة الحكومية أو المنصة</label><select id="r-gov" name="gov" required><option value="">اختر الجهة أو المنصة</option>${GOV.map(g => `<option>${g[0]}</option>`).join('')}</select><div class="err" role="alert">اختر قيمة</div></div>
-<div class="field"><label for="r-svc">نوع الخدمة</label><select id="r-svc" name="svc" required><option value="">اختر الخدمة المطلوبة</option>${['تأسيس منشأة', 'سجل تجاري وتعديلاته', 'رخص وتراخيص', 'موارد بشرية وعقود عمل', 'تأمينات اجتماعية', 'زكاة وضريبة', 'إدارة المنصات الحكومية', 'استشارة أخرى'].map(x => `<option>${x}</option>`).join('')}</select><div class="err" role="alert">اختر قيمة</div></div>
+<div class="field"><label for="r-gov">الجهة الحكومية أو المنصة</label><select id="r-gov" name="gov" required><option value="">اختر الجهة أو المنصة</option>${ENT.map(e => `<option>${e.n}</option>`).join('')}<option>جهة أخرى أو لا أعرف الجهة</option></select><div class="err" role="alert">اختر قيمة</div></div>
+<div class="field"><label for="r-svc">نوع الخدمة</label><select id="r-svc" name="svc" required><option value="">اختر الخدمة المطلوبة</option>${['تأسيس منشأة', 'سجل تجاري وتعديلاته', 'رخص وتراخيص', 'موارد بشرية وعقود عمل', 'تأمينات اجتماعية', 'زكاة وضريبة', 'إدارة المنصات الحكومية', 'خدمة أخرى', 'استشارة أخرى'].map(x => `<option>${x}</option>`).join('')}</select><div class="err" role="alert">اختر قيمة</div></div>
 </div>
 <div class="field"><label for="r-msg">تفاصيل الطلب</label><textarea id="r-msg" name="msg" placeholder="اشرح لنا الخدمة أو المشكلة التي تحتاج إلى مساعدة بشأنها"></textarea></div>
 <p class="muted">يفتح الزر محادثة واتساب ببيانات الطلب لتراجعها قبل الإرسال. يرجى الاكتفاء بوصف الطلب وعدم مشاركة أي معلومات سرية. <a href="privacy.html">سياسة الخصوصية</a></p>
@@ -644,7 +644,7 @@ REAL_T.contact = () => [
     ['mail', 'البريد الإلكتروني', '<a href="mailto:kogs2025@gmail.com">kogs2025@gmail.com</a>', 'للمراسلات الرسمية والمستندات'],
     ['phone', 'الجوال', '<a href="tel:+966535448100" dir="ltr">+966 53 544 8100</a>', '']
   ].map(([i, t, v, n]) => `<div class="card card--real contact-card"><span class="ico">${C.ico(i)}</span><div><h3>${t}</h3><p class="contact-card__v">${v}</p>${n ? `<p class="muted">${n}</p>` : ''}</div></div>`).join('')}${wab('ابدأ المحادثة عبر واتساب')}</div><div>${C.RequestForm()}</div></div>`),
-  C.Section(C.CTAReal(), 'sec--flush-top')
+  C.Section(C.CTAReal('#request'), 'sec--flush-top')
 ];
 
 /* ===== التأسيس ===== */

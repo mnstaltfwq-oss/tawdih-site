@@ -7,7 +7,7 @@ const T = {
     C.Section(C.SH('آلية العمل', 'أربع خطوات واضحة من طلب الخدمة حتى إتمامها', 'نعمل معك بخطوات منظمة تبدأ بفهم احتياج منشأتك، ثم مراجعة المتطلبات، ومتابعة تنفيذ الإجراء، وإبلاغك بالنتيجة.') + C.StepsReal(), 'hx-501'),
     C.Section('<div id="faq"></div>' + C.SH('الأسئلة الشائعة', 'إجابات تساعدك قبل طلب الخدمة') + C.FaqReal(), 'hx-991'),
     C.Section(C.SH('مركز المعرفة', 'معلومات تساعدك في إدارة أعمال منشأتك', 'تعرّف على إجراءات الخدمات الحكومية والتحديثات التنظيمية والموضوعات التي تهم أصحاب المنشآت ورواد الأعمال والمستثمرين في المملكة العربية السعودية.') + C.ArticlesReal(), 'sec--alt hx-544'),
-    C.Section(C.CTAReal(), 'sec--flush-top'),
+    C.Section(C.CTAReal('#request'), 'sec--flush-top'),
     C.Section(C.RequestForm(), 'sec--alt')],
   directory: () => [C.PageHead(), C.Section(`<div class="filters" role="group" aria-label="تصنيفات">${rep(5, i => `<button class="chip" aria-pressed="${i === 0}" data-filter>تصنيف ${i + 1}</button>`)}</div>${C.EntityGrid(11)}`).replace('class="container"','class="container container--dir"'),
     C.Section(C.SectionHeading() + `<div class="grid grid--4">${rep(8, C.PlatformCard)}</div>`, 'sec--alt'), C.Section(C.FAQAccordion())],
