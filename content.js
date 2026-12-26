@@ -264,7 +264,71 @@ for (const service of SVC) {
     serviceSources.set(service.n, serviceSources.get(original));
   }
 }
+const serviceSourceRoutes = new Map(Object.entries({
+  "التأكيد السنوي لبيانات السجل التجاري": [
+    [
+      "التأكيد السنوي للسجل الرئيسي لشركة",
+      "https://mc.gov.sa/ar/eservices/pages/ServiceDetails.aspx?sID=2"
+    ],
+    [
+      "التأكيد السنوي لمؤسسة فردية",
+      "https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sid=15"
+    ]
+  ],
+  "تصحيح أوضاع السجلات الفرعية": [
+    [
+      "نظام السجل التجاري والمهلة الانتقالية",
+      "https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/98ee4b51-d398-4323-ae69-b2b8009f3156/1"
+    ],
+    [
+      "توضيح وزارة التجارة لمسارات التصحيح",
+      "https://mc.gov.sa/ar/mediacenter/News/Pages/17-09-24-01.aspx"
+    ]
+  ],
+  "إدارة تعليق السجلات ورفعها": [
+    [
+      "رفع تعليق السجل الرئيسي لشركة",
+      "https://mc.gov.sa/ar/eservices/pages/servicedetails.aspx?sid=9"
+    ],
+    [
+      "رفع تعليق سجل مؤسسة فردية",
+      "https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sid=62"
+    ],
+    [
+      "رفع تعليق السجل الفرعي لشركة",
+      "https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=67"
+    ]
+  ],
+  "شطب السجلات والتراخيص": [
+    [
+      "شطب سجل مؤسسة فردية (أحد المسارات)",
+      "https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=68"
+    ]
+  ],
+  "تقسيط المديونيات والإعفاء من الغرامات": [
+    [
+      "تقسيط مديونية المنشأة",
+      "https://beta.gosi.gov.sa/services/business/Installment_of_Debt"
+    ],
+    [
+      "طلب الإعفاء من غرامات التأخير",
+      "https://beta.gosi.gov.sa/services/business/Waive_Establishment_Penalty"
+    ]
+  ],
+  "طلب تقسيط المستحقات": [
+    [
+      "تقسيط الزكاة وضريبة الدخل",
+      "https://zatca.gov.sa/ar/eServices/Pages/eservices-035.aspx"
+    ],
+    [
+      "تقسيط ضريبة القيمة المضافة",
+      "https://zatca.gov.sa/ar/eServices/Pages/eservices-064.aspx"
+    ]
+  ]
+}));
 const sourcePanel = service => {
+  const routes = serviceSourceRoutes.get(service.n);
+  if (routes) return `<aside class="note-card note-card--about" style="margin-top:20px;overflow-wrap:anywhere"><h3>مراجع الإجراءات الرسمية</h3><p>راجع المسار المناسب لنوع الطلب وحالة المنشأة لدى الجهة المختصة.</p>${routes.map(([label,url]) => `<div><a data-official href="${url}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 0;text-decoration:underline">${label} (نافذة جديدة)</a></div>`).join('')}</aside>`;
   const pair = serviceSources.get(service.n);
   if (!pair) return '';
   const [url, related] = pair;
