@@ -196,10 +196,10 @@ const serviceSources = new Map([
 ["تجديد رخصة تجارية",["https://my.gov.sa/ar/services/23015",0]],
 ["تعديل رخصة تجارية",["https://my.gov.sa/ar/services/21521",0]],
 ["نقل ملكية رخصة تجارية",["https://my.gov.sa/ar/services/21458",0]],
-["إلغاء رخصة تجارية",["https://my.gov.sa/ar/services/24080",0]],
-["إصدار وتجديد الشهادات الصحية",["https://my.gov.sa/ar/services/23921",1]],
+["إلغاء رخصة تجارية",["https://momah.gov.sa/ar/e-services/cancellation-business-license",0]],
+["إصدار وتجديد الشهادات الصحية",["https://momah.gov.sa/ar/e-services/issuance-health-certificate",1]],
 ["إصدار رخصة إشغال رصيف",["https://my.gov.sa/ar/services/25583",0]],
-["إصدار رخصة عربات متنقلة",["https://my.gov.sa/ar/services/21224",0]],
+["إصدار رخصة عربات متنقلة",["https://momah.gov.sa/ar/e-services/non-food-mobile-cart-permit",1]],
 ["إصدار تصريح 24 ساعة",["https://my.gov.sa/services/21398",0]],
 ["رخصة اللوحة الإعلانية",["https://ars.gov.sa/ar/Content/SingleService/إصدار-رخصة-تشغيلية-للوحة-دعائية-أو-إعلانية",1]],
 ["الاعتراض على المخالفات البلدية",["https://momah.gov.sa/ar/node/15103",1]],
@@ -240,8 +240,8 @@ const serviceSources = new Map([
 ["الاشتراك في مقيم وأبشر أعمال وتجديده",["https://www.absher.sa/",1]],
 ["إصدار الإقامة",["https://my.gov.sa/ar/services/487367",0]],
 ["تجديد الإقامة",["https://my.gov.sa/ar/services/487325",0]],
-["تأشيرة الخروج والعودة",["https://my.gov.sa/ar/services/269423",0]],
-["تأشيرة الخروج النهائي",["https://my.gov.sa/ar/services/269423",0]],
+["تأشيرة الخروج والعودة",["https://www.absher.sa/wps/wcm/connect/business/business%2Bportal/eservices%2Buser%2Bguide%2Bar/electronic%2Bservices/services_3_ar",0]],
+["تأشيرة الخروج النهائي",["https://www.absher.sa/wps/wcm/connect/business/business%20portal/eservices%20user%20guide%20ar/electronic%20services/services_4_ar?1dmy=&current=true&urile=wcm%3Apath%3A%2FBusiness%2BPortal%2FeServices%2BUser%2BGuide%2FElectronic%2BServices%2F",0]],
 ["تقرير مقيم",["https://www.spa.gov.sa/w1263155",1]],
 ["تراخيص وبطاقات تشغيل النقل",["https://my.gov.sa/ar/services/563488",1]],
 ["التسجيل في الزكاة وضريبة الدخل",["https://zatca.gov.sa/ar/eServices/Pages/eServices-048.aspx",1]],
@@ -252,7 +252,7 @@ const serviceSources = new Map([
 ["طلب تقسيط المستحقات",["https://zatca.gov.sa/ar/eservices/pages/eservices-035.aspx",1]],
 ["الفوترة الإلكترونية",["https://zatca.gov.sa/ar/E-Invoicing/Pages/default.aspx",1]],
 ["تسجيل العلامة التجارية",["https://www.saip.gov.sa/ar/services/trademarks/trademark-registration",0]],
-["العنوان الوطني للمنشأة",["https://my.gov.sa/ar/services/182793",1]]
+["العنوان الوطني للمنشأة",["https://splonline.com.sa/ar/services-catalogue/servicenew04/",0]]
 ]);
 const revisedServices = {"إصدار الترخيص الاستثماري وتجديده":["التسجيل الاستثماري وتحديث البيانات","مراجعة متطلبات التسجيل للاستثمار ومتابعة تحديث بيانات المستثمر بحسب النشاط."],"إدارة التراخيص والمخالفات والاستشارات":["متابعة طلبات المستثمر وملاحظاته","تنظيم مستندات الطلب ومتابعة الملاحظات الإدارية الواردة من الجهة المختصة."],"عروض أسعار التأمين الطبي ومقارنتها":["تنظيم بيانات طلب التأمين الطبي","نرتب بيانات المنشأة لطلب عرض من جهة مرخصة يختارها العميل. لا نقدم وساطة أو توصيات تأمينية."],"إضافة وحذف الموظفين من وثيقة التأمين":["متابعة تحديث بيانات وثيقة التأمين","تنسيق طلب الإضافة أو الحذف مع مقدم التأمين الذي اختارته المنشأة، والقرار لمقدم التأمين."]};
 for (const service of SVC) {
@@ -264,7 +264,99 @@ for (const service of SVC) {
     serviceSources.set(service.n, serviceSources.get(original));
   }
 }
+const serviceSourceRoutes = new Map(Object.entries({
+  "التأكيد السنوي لبيانات السجل التجاري": [
+    [
+      "التأكيد السنوي للسجل الرئيسي لشركة",
+      "https://mc.gov.sa/ar/eservices/pages/ServiceDetails.aspx?sID=2"
+    ],
+    [
+      "التأكيد السنوي لمؤسسة فردية",
+      "https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sid=15"
+    ]
+  ],
+  "تصحيح أوضاع السجلات الفرعية": [
+    [
+      "نظام السجل التجاري والمهلة الانتقالية",
+      "https://laws.boe.gov.sa/BoeLaws/Laws/LawDetails/98ee4b51-d398-4323-ae69-b2b8009f3156/1"
+    ],
+    [
+      "توضيح وزارة التجارة لمسارات التصحيح",
+      "https://mc.gov.sa/ar/mediacenter/News/Pages/17-09-24-01.aspx"
+    ]
+  ],
+  "إدارة تعليق السجلات ورفعها": [
+    [
+      "رفع تعليق السجل الرئيسي لشركة",
+      "https://mc.gov.sa/ar/eservices/pages/servicedetails.aspx?sid=9"
+    ],
+    [
+      "رفع تعليق سجل مؤسسة فردية",
+      "https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sid=62"
+    ],
+    [
+      "رفع تعليق السجل الفرعي لشركة",
+      "https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=67"
+    ]
+  ],
+  "شطب السجلات والتراخيص": [
+    [
+      "شطب سجل مؤسسة فردية (أحد المسارات)",
+      "https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=68"
+    ],
+    [
+      "إلغاء رخصة نشاط تجاري عبر بلدي (عند انطباقها)",
+      "https://momah.gov.sa/ar/e-services/cancellation-business-license"
+    ]
+  ],
+  "إدارة ترخيص المهنة الاستشارية": [
+    ["تعديل ترخيص مهنة استشارية", "https://my.gov.sa/ar/services/18839"],
+    ["إيقاف ترخيص مهني", "https://my.gov.sa/ar/services/18833"],
+    ["إعادة سريان ترخيص مهني", "https://my.gov.sa/ar/services/18845"],
+    ["إلغاء ترخيص مهنة استشارية", "https://my.gov.sa/ar/services/18854"]
+  ],
+  "تقسيط المديونيات والإعفاء من الغرامات": [
+    [
+      "تقسيط مديونية المنشأة",
+      "https://beta.gosi.gov.sa/services/business/Installment_of_Debt"
+    ],
+    [
+      "طلب الإعفاء من غرامات التأخير",
+      "https://beta.gosi.gov.sa/services/business/Waive_Establishment_Penalty"
+    ]
+  ],
+  "إصدار وتجديد الشهادات الصحية": [
+    ["إصدار شهادة صحية — بلدي", "https://momah.gov.sa/ar/e-services/issuance-health-certificate"],
+    ["تجديد شهادة صحية — بلدي", "https://momah.gov.sa/ar/e-services/renewal-health-certificate"]
+  ],
+  "إصدار رخصة عربات متنقلة": [
+    ["تصريح عربة متنقلة غير غذائية للمنشآت — بلدي", "https://momah.gov.sa/ar/e-services/non-food-mobile-cart-permit"],
+    ["رخصة عربة متنقلة لمقدم طلب دون رخصة تجارية (المسار الفردي) — بلدي", "https://momah.gov.sa/ar/e-services/mobile-cart-license-issuance"]
+  ],
+  "تراخيص وبطاقات تشغيل النقل": [
+    ["إصدار ترخيص مقيد لنشاط نقل بري — الهيئة العامة للنقل", "https://my.gov.sa/ar/services/25418"],
+    ["إصدار ترخيص رئيسي لنشاط نقل بري — الهيئة العامة للنقل", "https://tga.gov.sa/ar/activities-services/services/service/issue-a-main-license"],
+    ["تجديد ترخيص رئيسي لنشاط نقل بري — الهيئة العامة للنقل", "https://my.gov.sa/ar/services/563491"],
+    ["إصدار بطاقة تشغيل لنشاط نقل بري — الهيئة العامة للنقل", "https://my.gov.sa/ar/services/563488"]
+  ],
+  "العنوان الوطني للمنشأة": [
+    ["تسجيل عنوان الأعمال المعتمد — سبل", "https://splonline.com.sa/ar/services-catalogue/servicenew04/"],
+    ["تعديل عنوان المنشأة — الأسئلة الشائعة لسبل", "https://splonline.com.sa/ar/faq/"]
+  ],
+  "طلب تقسيط المستحقات": [
+    [
+      "تقسيط الزكاة وضريبة الدخل",
+      "https://zatca.gov.sa/ar/eServices/Pages/eservices-035.aspx"
+    ],
+    [
+      "تقسيط ضريبة القيمة المضافة",
+      "https://zatca.gov.sa/ar/eServices/Pages/eservices-064.aspx"
+    ]
+  ]
+}));
 const sourcePanel = service => {
+  const routes = serviceSourceRoutes.get(service.n);
+  if (routes) return `<aside class="note-card note-card--about" style="margin-top:20px;overflow-wrap:anywhere"><h3>مراجع الإجراءات الرسمية</h3><p>راجع المسار المناسب لنوع الطلب وحالة المنشأة لدى الجهة المختصة.</p>${routes.map(([label,url]) => `<div><a data-official href="${url}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 0;text-decoration:underline">${label} (نافذة جديدة)</a></div>`).join('')}</aside>`;
   const pair = serviceSources.get(service.n);
   if (!pair) return '';
   const [url, related] = pair;
