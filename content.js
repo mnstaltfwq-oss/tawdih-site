@@ -196,7 +196,7 @@ const serviceSources = new Map([
 ["تجديد رخصة تجارية",["https://my.gov.sa/ar/services/23015",0]],
 ["تعديل رخصة تجارية",["https://my.gov.sa/ar/services/21521",0]],
 ["نقل ملكية رخصة تجارية",["https://my.gov.sa/ar/services/21458",0]],
-["إلغاء رخصة تجارية",["https://my.gov.sa/ar/services/24080",0]],
+["إلغاء رخصة تجارية",["https://momah.gov.sa/ar/e-services/cancellation-business-license",0]],
 ["إصدار وتجديد الشهادات الصحية",["https://my.gov.sa/ar/services/23921",1]],
 ["إصدار رخصة إشغال رصيف",["https://my.gov.sa/ar/services/25583",0]],
 ["إصدار رخصة عربات متنقلة",["https://my.gov.sa/ar/services/21224",0]],
@@ -303,7 +303,17 @@ const serviceSourceRoutes = new Map(Object.entries({
     [
       "شطب سجل مؤسسة فردية (أحد المسارات)",
       "https://mc.gov.sa/ar/eservices/Pages/ServiceDetails.aspx?sID=68"
+    ],
+    [
+      "إلغاء رخصة نشاط تجاري عبر بلدي (عند انطباقها)",
+      "https://momah.gov.sa/ar/e-services/cancellation-business-license"
     ]
+  ],
+  "إدارة ترخيص المهنة الاستشارية": [
+    ["تعديل ترخيص مهنة استشارية", "https://my.gov.sa/ar/services/18839"],
+    ["إيقاف ترخيص مهني", "https://my.gov.sa/ar/services/18833"],
+    ["إعادة سريان ترخيص مهني", "https://my.gov.sa/ar/services/18845"],
+    ["إلغاء ترخيص مهنة استشارية", "https://my.gov.sa/ar/services/18854"]
   ],
   "تقسيط المديونيات والإعفاء من الغرامات": [
     [
