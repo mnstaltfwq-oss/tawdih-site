@@ -333,6 +333,12 @@ const serviceSourceRoutes = new Map(Object.entries({
     ["تصريح عربة متنقلة غير غذائية للمنشآت — بلدي", "https://momah.gov.sa/ar/e-services/non-food-mobile-cart-permit"],
     ["رخصة عربة متنقلة لمقدم طلب دون رخصة تجارية (المسار الفردي) — بلدي", "https://momah.gov.sa/ar/e-services/mobile-cart-license-issuance"]
   ],
+  "تراخيص وبطاقات تشغيل النقل": [
+    ["إصدار ترخيص مقيد لنشاط نقل بري — الهيئة العامة للنقل", "https://my.gov.sa/ar/services/25418"],
+    ["إصدار ترخيص رئيسي لنشاط نقل بري — الهيئة العامة للنقل", "https://tga.gov.sa/ar/activities-services/services/service/issue-a-main-license"],
+    ["تجديد ترخيص رئيسي لنشاط نقل بري — الهيئة العامة للنقل", "https://my.gov.sa/ar/services/563491"],
+    ["إصدار بطاقة تشغيل لنشاط نقل بري — الهيئة العامة للنقل", "https://my.gov.sa/ar/services/563488"]
+  ],
   "العنوان الوطني للمنشأة": [
     ["تسجيل عنوان الأعمال المعتمد — سبل", "https://splonline.com.sa/ar/services-catalogue/servicenew04/"],
     ["تعديل عنوان المنشأة — الأسئلة الشائعة لسبل", "https://splonline.com.sa/ar/faq/"]
