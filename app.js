@@ -59,12 +59,19 @@ function bind() {
     const status = f.hasAttribute('data-wa') ? f.querySelector('.form-ok') : null;
     const fallback = status && status.querySelector('[data-wa-fallback]');
     const clearDraft = () => { if (status) status.hidden = true; if (fallback) fallback.removeAttribute('href'); };
-    if (status) { f.addEventListener('input', clearDraft); f.addEventListener('change', clearDraft); }
-    f.addEventListener('submit', e => { e.preventDefault(); clearDraft(); let ok = true;
+    const company = status && f.elements['co'], service = status && f.elements['svc'];
+    const syncCompany = () => {
+      if (!company || !service) return;
+      company.required = service.value !== 'تأسيس منشأة';
+      if (!company.required) company.closest('.field').classList.remove('has-error');
+    };
+    const resetDraft = () => { clearDraft(); syncCompany(); };
+    if (status) { syncCompany(); f.addEventListener('input', resetDraft); f.addEventListener('change', resetDraft); }
+    f.addEventListener('submit', e => { e.preventDefault(); resetDraft(); let ok = true;
     f.querySelectorAll('[required]').forEach(i => { let bad = !i.value.trim(); const er = i.closest('.field').querySelector('.err');
       if (!bad && i.type === 'tel') { const d = i.value.replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) - 1632).replace(/[\s\-]/g, ''); bad = !/^(05\d{8}|\+?9665\d{8}|009665\d{8})$/.test(d); if (er) er.textContent = bad ? 'أدخل رقم جوال سعودي صحيح، مثل 0535448100' : 'حقل مطلوب'; } else if (er && i.type === 'tel') er.textContent = 'حقل مطلوب';
       i.closest('.field').classList.toggle('has-error', bad); ok = ok && !bad; });
-    if (ok && f.hasAttribute('data-wa')) { const v = n => (f.elements[n].value || '').trim(); const t = `طلب استشارة من الموقع\nالاسم: ${v('name')}\nالمنشأة: ${v('co')}\nالجوال: ${v('tel')}\nالجهة: ${v('gov')}\nالخدمة: ${v('svc')}\nالتفاصيل: ${v('msg')}`; const url = 'https://wa.me/966535448100?text=' + encodeURIComponent(t); if (fallback) fallback.href = url; if (status) status.hidden = false; try { window.open(url, '_blank', 'noopener'); } catch (_) { /* Keep the prepared draft link available. */ } } else if (ok) f.querySelector('button[type=submit]').textContent = '✓'; }); });
+    if (ok && f.hasAttribute('data-wa')) { const v = n => (f.elements[n].value || '').trim(); const t = `طلب استشارة من الموقع\nالاسم: ${v('name')}\nالمنشأة: ${v('co') || (service && service.value === 'تأسيس منشأة' ? 'قيد التأسيس' : '')}\nالجوال: ${v('tel')}\nالجهة: ${v('gov')}\nالخدمة: ${v('svc')}\nالتفاصيل: ${v('msg')}`; const url = 'https://wa.me/966535448100?text=' + encodeURIComponent(t); if (fallback) fallback.href = url; if (status) status.hidden = false; try { window.open(url, '_blank', 'noopener'); } catch (_) { /* Keep the prepared draft link available. */ } } else if (ok) f.querySelector('button[type=submit]').textContent = '✓'; }); });
 }
 window.setDesc = d => { const m = document.querySelector('meta[name=description]'); if (m && d) { m.content = d; const o = document.querySelector('meta[property="og:description"]'); if (o) o.content = d; } };
 /* تتبّع ضغطات واتساب: يرسل الحدث إلى GA4 / GTM / Plausible إن أضيفت لاحقًا، ولا يتطلب خادمًا */
