@@ -104,7 +104,7 @@ C.RequestForm = () => `<div class="req" id="request"><div class="sh sh--real"><d
 <div class="field"><label for="r-msg">تفاصيل الطلب</label><textarea id="r-msg" name="msg" placeholder="اشرح لنا الخدمة أو المشكلة التي تحتاج إلى مساعدة بشأنها"></textarea></div>
 <p class="muted">يفتح الزر محادثة واتساب ببيانات الطلب لتراجعها قبل الإرسال. يرجى الاكتفاء بوصف الطلب وعدم مشاركة أي معلومات سرية. <a href="privacy.html">سياسة الخصوصية</a></p>
 <button class="btn btn--primary" type="submit" style="align-self:center;min-width:240px">متابعة الطلب عبر واتساب</button>
-<p class="form-ok" role="status" hidden>جهّزنا طلبك وفتحنا واتساب لإرساله إلينا. أكمل الإرسال من هناك وسنتواصل معك.</p>
+<p class="form-ok" role="status" hidden>جهّزنا نص طلبك. أكمل الإرسال في واتساب؛ لا يُرسل الطلب من الموقع تلقائيًا. <a data-wa-fallback target="_blank" rel="noopener noreferrer" style="text-decoration:underline">متابعة في واتساب</a></p>
 <p class="muted">تُستخدم البيانات التي تقدمها للتواصل معك بشأن طلبك، وفق سياسة الخصوصية المعتمدة لدى الشركة.</p></form></div>`;
 
 C.Footer = () => {
