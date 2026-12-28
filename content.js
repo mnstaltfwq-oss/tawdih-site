@@ -194,7 +194,7 @@ const serviceSources = new Map([
 ["التسجيل في برامج هدف لدعم التوظيف",["https://www.hrdf.org.sa/products-and-services/programs/establishments/enable/employment-support/apply",0]],
 ["إصدار رخصة تجارية",["https://my.gov.sa/ar/services/19208",0]],
 ["تجديد رخصة تجارية",["https://my.gov.sa/ar/services/23015",0]],
-["تعديل رخصة تجارية",["https://my.gov.sa/ar/services/21521",0]],
+["تعديل رخصة تجارية",["https://momah.gov.sa/ar/e-services/amending-business-license",0]],
 ["نقل ملكية رخصة تجارية",["https://my.gov.sa/ar/services/21458",0]],
 ["إلغاء رخصة تجارية",["https://momah.gov.sa/ar/e-services/cancellation-business-license",0]],
 ["إصدار وتجديد الشهادات الصحية",["https://momah.gov.sa/ar/e-services/issuance-health-certificate",1]],
@@ -328,6 +328,11 @@ const serviceSourceRoutes = new Map(Object.entries({
       "طلب الإعفاء من غرامات التأخير",
       "https://beta.gosi.gov.sa/services/business/Waive_Establishment_Penalty"
     ]
+  ],
+  "تعديل رخصة تجارية": [
+    ["تعديل رخصة نشاط تجاري — بلدي", "https://momah.gov.sa/ar/e-services/amending-business-license"],
+    ["تحديث رخصة نشاط تجاري (تصحيح البيانات) — بلدي", "https://momah.gov.sa/ar/node/15182"],
+    ["دليل بلدي لتصحيح بيانات الموقع — مرجع ذو صلة", "https://balady.gov.sa/ar/services/10567/guide#page=18"]
   ],
   "إصدار وتجديد الشهادات الصحية": [
     ["إصدار شهادة صحية — بلدي", "https://momah.gov.sa/ar/e-services/issuance-health-certificate"],
