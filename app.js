@@ -41,12 +41,95 @@ function bind() {
   addEventListener('scroll', () => { hdr.classList.toggle('is-scrolled', scrollY > 10); top.classList.toggle('is-visible', scrollY > 400); }, { passive: true });
   top.onclick = () => scrollTo({ top: 0 });
   const tg = document.querySelector('.menu-toggle'), nav = document.getElementById('nav'), scrim = document.querySelector('[data-scrim]');
-  const setDrawer = o => { nav.classList.toggle('is-open', o); scrim.classList.toggle('on', o); tg.setAttribute('aria-expanded', o); document.body.style.overflow = o ? 'hidden' : ''; };
+  const close = nav.querySelector('[data-close]'), mobile = matchMedia('(max-width:1180px)');
+  const disclosures = [...nav.querySelectorAll('.nav__item > button')];
+  const isExpanded = b => b.getAttribute('aria-expanded') === 'true';
+  const setDisclosure = (b, open) => {
+    b.parentElement.classList.toggle('is-open', open);
+    b.setAttribute('aria-expanded', String(open));
+  };
+  const closeDisclosures = () => disclosures.forEach(b => setDisclosure(b, false));
+  const background = new Map();
+  let previousOverflow = '';
+  const setBackgroundInert = open => {
+    if (open) {
+      const elements = [...document.body.children].filter(el => el !== hdr && !['SCRIPT','STYLE','LINK'].includes(el.tagName))
+        .concat([...nav.parentElement.children].filter(el => el !== nav && el !== scrim));
+      elements.forEach(el => { background.set(el, el.inert); el.inert = true; });
+    } else {
+      background.forEach((wasInert, el) => { el.inert = wasInert; });
+      background.clear();
+    }
+  };
+  const setDrawer = (open, restoreFocus = true) => {
+    open = open && mobile.matches;
+    const wasOpen = nav.classList.contains('is-open');
+    if (open && !wasOpen) {
+      previousOverflow = document.body.style.overflow;
+      closeDisclosures();
+      nav.inert = false;
+      nav.classList.add('is-open');
+      scrim.classList.add('on');
+      tg.setAttribute('aria-expanded', 'true');
+      close.focus();
+      setBackgroundInert(true);
+      document.body.style.overflow = 'hidden';
+    } else if (!open) {
+      closeDisclosures();
+      setBackgroundInert(false);
+      tg.setAttribute('aria-expanded', 'false');
+      if (wasOpen) document.body.style.overflow = previousOverflow;
+      if (wasOpen && restoreFocus && mobile.matches) tg.focus();
+      nav.classList.remove('is-open');
+      scrim.classList.remove('on');
+      nav.inert = mobile.matches;
+    }
+  };
+  nav.inert = mobile.matches;
   tg.onclick = () => setDrawer(!nav.classList.contains('is-open'));
-  scrim.onclick = () => setDrawer(false); nav.querySelector('[data-close]').onclick = () => setDrawer(false);
-  addEventListener('keydown', e => { if (e.key === 'Escape') setDrawer(false); });
-  document.querySelectorAll('.nav__item > button').forEach(b => b.onclick = () => { const it = b.parentElement, o = it.classList.toggle('is-open'); b.setAttribute('aria-expanded', o); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.is-open').forEach(x => x.classList.remove('is-open')); });
+  scrim.onclick = close.onclick = () => setDrawer(false);
+  disclosures.forEach(b => b.onclick = () => {
+    const open = !isExpanded(b);
+    closeDisclosures();
+    setDisclosure(b, open);
+  });
+  document.addEventListener('focusin', e => {
+    if (!mobile.matches) disclosures.forEach(b => {
+      if (isExpanded(b) && !b.parentElement.contains(e.target)) setDisclosure(b, false);
+    });
+  });
+  document.addEventListener('click', e => {
+    if (!mobile.matches) disclosures.forEach(b => {
+      if (isExpanded(b) && !b.parentElement.contains(e.target)) setDisclosure(b, false);
+    });
+  });
+  document.addEventListener('keydown', e => {
+    const drawerOpen = mobile.matches && nav.classList.contains('is-open');
+    if (e.key === 'Escape') {
+      const opened = disclosures.find(isExpanded);
+      if (opened) { e.preventDefault(); setDisclosure(opened, false); opened.focus(); }
+      else if (drawerOpen) { e.preventDefault(); setDrawer(false); }
+    } else if (e.key === 'Tab' && drawerOpen) {
+      const focusable = [...nav.querySelectorAll('a[href],button:not([disabled])')]
+        .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (!first) return;
+      if (e.shiftKey && (document.activeElement === first || !nav.contains(document.activeElement))) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !nav.contains(document.activeElement))) {
+        e.preventDefault(); first.focus();
+      }
+    }
+  });
+  mobile.addEventListener('change', () => {
+    const active = document.activeElement, inNav = nav.contains(active);
+    const opened = disclosures.find(isExpanded);
+    setDrawer(false, false);
+    if (mobile.matches && inNav) tg.focus();
+    else if (!mobile.matches && (active === tg || active === close || nav.querySelector('.drawer-foot').contains(active) || opened && opened.parentElement.contains(active))) {
+      (opened || nav.querySelector('a[href]')).focus();
+    }
+  });
   document.documentElement.classList.add('js');
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: .12 });
   document.querySelectorAll('.grid--4 > *, .steps > *, .grid--3 > *, .cons').forEach((el, i) => { el.classList.add('reveal'); el.style.transitionDelay = (i % 4) * 60 + 'ms'; io.observe(el); });
