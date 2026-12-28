@@ -8,7 +8,7 @@
 .nav__link{display:flex;align-items:center;height:40px;padding:0 12px;border-radius:var(--r-pill);font-size:var(--fs-nav);font-weight:600;background:none;border:0;cursor:pointer;font-family:inherit;color:inherit;transition:background-color var(--d-nav),color var(--d-nav)}
 .nav__link:hover,.nav__link[aria-current=page]{background:var(--c-surface)}
 .dd{position:absolute;top:100%;inset-inline-start:0;width:560px;display:grid;grid-template-columns:1fr 1fr;gap:2px 0;padding:8px;background:#fff;border-radius:var(--r-card);box-shadow:var(--shadow-card);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity var(--d-dd),transform var(--d-dd),visibility 0s}
-.nav__item:hover>.dd,.nav__item:focus-within>.dd,.nav__item.is-open>.dd{opacity:1;visibility:visible;transform:none}
+.nav__item.is-open>.dd{opacity:1;visibility:visible;transform:none}
 .dd a{height:50px;display:flex;align-items:center;padding:0 12px;border-radius:10px;font-size:14px}
 .dd a:hover{background:var(--c-surface)}
 .menu-toggle{display:none}
@@ -141,11 +141,11 @@
   /* off-canvas drawer (measured: 343px wide, head 75, links 62, foot 109, scrim .25s, slide .3s) */
   .scrim{display:block;position:fixed;inset:0;background:rgba(10,10,10,.5);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;z-index:60}
   .scrim.on{opacity:1;visibility:visible}
-  .nav{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(343px,88vw);margin:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:0;z-index:61;transform:translateX(-105%);visibility:hidden;transition:transform .3s ease,visibility .3s;overflow:hidden}
+  .nav{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(343px,88vw);margin:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:0;z-index:61;transform:translateX(-105%);visibility:hidden;transition:transform .3s ease,visibility .3s;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
   .nav.is-open{transform:none;visibility:visible}
   .drawer-head{display:flex;height:75px;align-items:center;padding:0 16px;flex:none}
   .drawer-x{width:42px;height:42px;border:1px solid var(--c-line);background:#fff;border-radius:12px;font-size:22px;cursor:pointer}
-  .nav__item{overflow-y:auto}
+  .nav__item{flex:none;overflow:visible}
   .nav .nav__link{height:62px;width:100%;border-radius:12px;margin:0 12px;width:calc(100% - 24px);font-size:16px}
   .dd{position:static;width:auto;grid-template-columns:1fr;opacity:1;visibility:visible;transform:none;box-shadow:none;display:none;margin:0 12px}
   .nav__item.is-open>.dd{display:grid}
